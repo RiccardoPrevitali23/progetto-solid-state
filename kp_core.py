@@ -240,3 +240,76 @@ def me_vs_gap(Eg, Delta, Ep):
     """Massa dell'elettrone dalla formula delle slide, al variare della gap."""
     Eg = np.asarray(Eg)
     return 1 / (1 + Ep / 3 * (2 / Eg + 1 / (Eg + Delta)))
+
+
+# --------------------------------------------------------------------------
+# Superfici a energia costante e densita' degli stati (modello 8x8)
+# --------------------------------------------------------------------------
+HBAR_EVS = 6.582119569e-16  # hbar in eV s
+BAND_INDEX = {"so": 0, "lh": 2, "hh": 4, "e": 6}
+
+
+def band_edge(band, p):
+    return {"e": p["Eg"], "hh": 0.0, "lh": 0.0, "so": -p["Delta"]}[band]
+
+
+def sphere_grid(n_theta=24, n_phi=48):
+    """Griglia (theta, phi) che chiude la sfera (poli e phi=2pi inclusi) con i
+    pesi dell'angolo solido (trapezi in theta, colonna phi=2pi a peso zero)."""
+    th = np.linspace(0, np.pi, n_theta + 1)
+    ph = np.linspace(0, 2 * np.pi, n_phi + 1)
+    TH, PH = np.meshgrid(th, ph, indexing="ij")
+    dirs = np.stack([np.sin(TH) * np.cos(PH), np.sin(TH) * np.sin(PH), np.cos(TH)], -1)
+    wt = np.full(n_theta + 1, th[1] - th[0]); wt[[0, -1]] *= 0.5
+    wp = np.full(n_phi + 1, ph[1] - ph[0]); wp[-1] = 0.0
+    W = (np.sin(th) * wt)[:, None] * wp[None, :]
+    return dirs, W
+
+
+class RayTable:
+    """Energie di una banda lungo molti raggi uscenti da Gamma.
+    Si calcola una volta (lenta: ~10^5 diagonalizzazioni) e poi si
+    interroga velocemente per qualunque energia."""
+
+    def __init__(self, p, band, kmax, nk=100, n_theta=24, n_phi=48):
+        self.dirs, self.W = sphere_grid(n_theta, n_phi)
+        self.k = kmax * np.linspace(0, 1, nk)**1.5   # piu' fitta vicino a Gamma
+        d = self.dirs.reshape(-1, 3)
+        kv = (self.k[None, :, None] * d[:, None, :]).reshape(-1, 3)
+        E = np.linalg.eigvalsh(hamiltonian(kv, p))[:, BAND_INDEX[band]]
+        E = E.reshape(len(d), nk)
+        edge = band_edge(band, p)
+        eps = (E - edge) if band == "e" else (edge - E)   # energia dal bordo di banda
+        self.eps = np.maximum.accumulate(np.maximum(eps, 0), axis=1)  # monotona lungo il raggio
+        self.eps_max = float(self.eps[:, -1].min())       # oltre, la superficie esce dalla sfera k<kmax
+
+    def k_at(self, eps):
+        """|k| sulla superficie eps = cost., per ogni raggio (forma della griglia)."""
+        # interpolazione in k^2: vicino a Gamma eps e' lineare in k^2
+        k2 = self.k**2
+        out = np.array([np.interp(eps, row, k2, right=np.nan) for row in self.eps])
+        return np.sqrt(out).reshape(self.dirs.shape[:2])
+
+    def dos(self, eps_grid):
+        """Numero di stati N(eps) [nm^-3] e DOS g(eps) [eV^-1 nm^-3], spin incluso:
+        N = 2/(2pi)^3 * (1/3) * integrale dOmega k^3."""
+        N = np.array([2 / (2 * np.pi)**3 / 3 * np.sum(self.W * self.k_at(e)**3)
+                      for e in eps_grid])
+        return N, np.gradient(N, eps_grid)
+
+
+def dos_mass(N, eps):
+    """Massa efficace di densita' degli stati da N(eps) = (1/3pi^2)(m eps/C0)^{3/2}."""
+    return C0 * (3 * np.pi**2 * N)**(2 / 3) / eps
+
+
+def local_props(E_of_k, k, dk=1e-3):
+    """Velocita' di gruppo [m/s], massa di curvatura e di velocita' [m0] da E(k) (funzione
+    di |k| lungo una direzione), per derivate numeriche centrate."""
+    Ep, E0, Em = E_of_k(k + dk), E_of_k(k), E_of_k(max(k - dk, 0) if k > dk else -dk)
+    d1 = (Ep - Em) / (2 * dk)                 # eV nm
+    d2 = (Ep - 2 * E0 + Em) / dk**2           # eV nm^2
+    v = d1 * 1e-9 / HBAR_EVS
+    m = 2 * C0 / d2 if abs(d2) > 1e-12 else np.inf           # massa di curvatura
+    mv = 2 * C0 * k / d1 if k > dk and abs(d1) > 1e-12 else m  # massa di velocita' hbar k / v
+    return v, m, mv

@@ -28,8 +28,15 @@ Per controllare la fisica: `python test_kp.py`
 | **Kane 8×8 esatto** (puntini) | Stessa fisica, matrice 8×8 diagonalizzata esattamente | Non-parabolicità a k grandi |
 | **8×8 + bande remote** (continuo) | Aggiunge le bande lontane (parametri di Luttinger) | Heavy hole corretta, anisotropia [100]/[110]/[111] |
 
-Nella tabella sotto il grafico ci sono le masse efficaci in Γ dei tre modelli, confrontate con i valori di letteratura.
-La seconda scheda mostra come la massa dell'elettrone dipende dalla gap.
+## Le tre schede
+
+1. **Struttura a bande**: bande dei tre modelli lungo due direzioni a scelta, con la tabella delle masse efficaci in Γ.
+   Clicca o trascina sul grafico per un **cursore**: per ogni banda mostra energia, velocità di gruppo,
+   massa di curvatura e massa di velocità nel punto scelto. Così si vede la non-parabolicità.
+2. **Massa efficace vs gap**: la formula delle slide confrontata con le masse misurate dei materiali.
+3. **Superfici isoenergetiche e DOS**: la superficie E = costante in 3D (sfera per l'elettrone,
+   cubo "gonfio" per la heavy hole per il warping) e la densità degli stati, confrontata con quella
+   parabolica, con la massa di densità degli stati.
 
 ## Struttura dei file
 
