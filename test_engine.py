@@ -136,4 +136,21 @@ ec = epm.PlaneWaves(pr, epm.EmptyCore({"Ti": (4, 0.5), "O": (6, 0.3)}), ecut=40)
 Eg = ec.solve(np.zeros(3), 6)
 check(np.all(np.isfinite(Eg)), "empty-core su rutilo")
 print(f"(g) empty-core su cella non cubica (rutilo, {ec.n_pw} onde piane): ok")
+# (h) Energie atomiche NIST (LDA): valori del Si letti sulla pagina e Harrison qualitativo
+nist = C.nist_levels()
+check(nist["Si"]["eps_s_Ha"] == -0.398139 and nist["Si"]["eps_p_Ha"] == -0.153293, "NIST Si")
+check(nist["Na"]["eps_p_eV"] is None and nist["Zn"]["eps_p_eV"] is None, "NIST: p di core scartati")
+for f in ("Si", "GaAs"):
+    mm = next(x for x in C.materials() if x["formula"] == f)
+    cr = C.build_material(mm)
+    ks, xs, ticks, labels, st = C.kpath(cr)
+    tv = {s: (nist[s]["eps_s_eV"], nist[s]["eps_p_eV"]) for s in set(st["primitive"].species)}
+    h = tb.harrison_model(st["primitive"], tv, 8)
+    gap = h.band_edges(h.solve(ks))["gap"]
+    check(0.3 < gap < 4, f"Harrison + NIST {f}: gap {gap:.2f} eV")
+mm = next(x for x in C.materials() if x["formula"] == "GaN")
+check(C.solvers_for(C.build_material(mm))[0]["tb"]["ok"], "tight-binding B disponibile per GaN")
+check(not C.solvers_for(C.build_material(next(x for x in C.materials() if x["formula"] == "Cu")))[0]["tb"]["ok"],
+      "Cu: niente e_p NIST, tight-binding B non disponibile")
+print("(h) energie atomiche NIST e tight-binding di Harrison: ok")
 print("Tutti i test dei solutori superati.")

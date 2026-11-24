@@ -419,8 +419,9 @@ class App(tk.Tk):
             self.tb_table.column(c, width=80, anchor="center")
         self.tb_table.pack(fill="x")
         self.tb_table.bind("<Double-1>", lambda e: self._edit_cell(self.tb_table, e))
-        tip(self.tb_table, "Coefficienti universali di Harrison (1989, livello B): servono le energie atomiche "
-                           "ε_s, ε_p (es. Harrison, Electronic Structure and the Properties of Solids). Doppio clic per modificare.")
+        tip(self.tb_table, "Energie atomiche ε_s, ε_p per i coefficienti universali di Harrison (livello B). "
+                           "Precompilate con gli autovalori LDA del NIST (Standard Reference Database 141); "
+                           "doppio clic per modificare (es. con i valori Hartree-Fock del libro di Harrison).")
 
         # --- area principale
         main = self.mains[0]
@@ -651,15 +652,23 @@ class App(tk.Tk):
             for el in sorted(set(self.crystal.species), key=lambda s: C.Z_OF[s]):
                 z = C.valence_electrons(el)
                 self.ec_table.insert("", "end", values=[el, "" if z is None else z, ""])
+        nist = C.nist_levels()
         if "tb" in data:
-            self.tb_info.config(text=f"Vogl et al. 1983 sp3s* ({data['tb']}), livello A.")
+            self.tb_info.config(text=f"Vogl et al. 1983 sp3s* ({data['tb']}), livello A. La tabella sotto "
+                                     "(NIST LDA) serve solo per il confronto con Harrison.")
             src.append("tight-binding: Vogl 1983")
         else:
-            self.tb_info.config(text="Nessun parametro empirico: livello B (Harrison 1989). Compila ε_s, ε_p.")
+            self.tb_info.config(text="Livello B: coefficienti universali di Harrison (1989) con le energie atomiche "
+                                     "LDA del NIST (SRD 141). Variante: Harrison usava valori Hartree-Fock. "
+                                     "Celle vuote = orbitale non occupato nell'atomo: inseriscile a mano.")
         self.tb_table.delete(*self.tb_table.get_children())
         if self.crystal:
             for el in sorted(set(self.crystal.species), key=lambda s: C.Z_OF[s]):
-                self.tb_table.insert("", "end", values=[el, "", ""])
+                n = nist.get(el, {})
+                es = n.get("eps_s_eV")
+                ep = n.get("eps_p_eV")
+                self.tb_table.insert("", "end", values=[el, "" if es is None else f"{es:.3f}",
+                                                        "" if ep is None else f"{ep:.3f}"])
         if self.kane_source:
             src.append("Kane: " + self.kane_source)
         if m and not m["params_verified"]:
@@ -1057,6 +1066,9 @@ class App(tk.Tk):
             txt.append("Senza spin-orbita. Confronto con Cohen-Bergstresser 1966 verificato nei test (scarto ≤ 0.15 eV).")
         if key == "tb" and self.card["solvers"]["tb"]["level"] == "A":
             txt.append("Vogl 1983: alcuni livelli profondi in X differiscono dalla loro Tabella 2 (il modello non li riproduce tutti).")
+        if key == "tb" and self.card["solvers"]["tb"]["level"] == "B":
+            txt.append("Harrison + NIST LDA, base sp3 minima: solo qualitativo (es. nel Si il minimo della conduzione "
+                       "cade in L invece che vicino a X; serve l'orbitale s* di Vogl).")
         txt.append("Clic sul grafico: sceglie k0 per il passo 3.")
         self.bands_info.config(text="  ".join(txt))
 

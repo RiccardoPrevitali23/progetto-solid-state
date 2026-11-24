@@ -1,0 +1,464 @@
+{
+ "_source": {
+  "ref": "S. Kotochigova, Z. H. Levine, E. L. Shirley, M. D. Stiles, C. W. Clark, Atomic Reference Data for Electronic Structure Calculations, NIST Standard Reference Database 141 (DOI 10.18434/T4ZP4F); Phys. Rev. A 55, 191 (1997)",
+  "what": "Autovalori orbitali LDA (colonna LDA) dell'atomo neutro nello stato fondamentale, orbitali s e p di valenza",
+  "units": "Hartree (originale) e eV (1 Ha = 27.211386245988 eV)",
+  "note": [
+   "Letti dalle pagine HTML del NIST il 24/11/2026.",
+   "Il NIST riporta solo gli orbitali occupati: per i gruppi 1, 2 e 12 il p di valenza e' vuoto e manca (eps_p = null).",
+   "Harrison calibro' i suoi coefficienti universali con autovalori Hartree-Fock, piu' profondi di quelli LDA: usarli con questi valori e' una variante (livello B, qualitativo)."
+  ]
+ },
+ "elements": {
+  "H": {
+   "config": "1s",
+   "orbital_s": "1s",
+   "eps_s_Ha": -0.233471,
+   "eps_s_eV": -6.3531,
+   "orbital_p": null,
+   "eps_p_Ha": null,
+   "eps_p_eV": null,
+   "page": "https://www.nist.gov/pml/atomic-reference-data-electronic-structure-calculations/atomic-reference-data-electronic-7-0"
+  },
+  "He": {
+   "config": "1s2",
+   "orbital_s": "1s",
+   "eps_s_Ha": -0.570425,
+   "eps_s_eV": -15.5221,
+   "orbital_p": null,
+   "eps_p_Ha": null,
+   "eps_p_eV": null,
+   "page": "https://www.nist.gov/pml/atomic-reference-data-electronic-structure-calculations/atomic-reference-data-electronic-7-1"
+  },
+  "Li": {
+   "config": "[He] 2s1",
+   "orbital_s": "2s",
+   "eps_s_Ha": -0.10554,
+   "eps_s_eV": -2.8719,
+   "orbital_p": null,
+   "eps_p_Ha": null,
+   "eps_p_eV": null,
+   "page": "https://www.nist.gov/pml/atomic-reference-data-electronic-structure-calculations/atomic-reference-data-electronic-7-2"
+  },
+  "Be": {
+   "config": "[He] 2s2",
+   "orbital_s": "2s",
+   "eps_s_Ha": -0.205744,
+   "eps_s_eV": -5.5986,
+   "orbital_p": null,
+   "eps_p_Ha": null,
+   "eps_p_eV": null,
+   "page": "https://www.nist.gov/pml/atomic-reference-data-electronic-structure-calculations/atomic-reference-data-electronic-7-3"
+  },
+  "B": {
+   "config": "[He] 2s2 2p1",
+   "orbital_s": "2s",
+   "eps_s_Ha": -0.344701,
+   "eps_s_eV": -9.3798,
+   "orbital_p": "2p",
+   "eps_p_Ha": -0.136603,
+   "eps_p_eV": -3.7172,
+   "page": "https://www.nist.gov/pml/atomic-reference-data-electronic-structure-calculations/atomic-reference-data-electronic-7-4"
+  },
+  "C": {
+   "config": "[He] 2s2 2p2",
+   "orbital_s": "2s",
+   "eps_s_Ha": -0.500866,
+   "eps_s_eV": -13.6293,
+   "orbital_p": "2p",
+   "eps_p_Ha": -0.199186,
+   "eps_p_eV": -5.4201,
+   "page": "https://www.nist.gov/pml/atomic-reference-data-electronic-structure-calculations/atomic-reference-data-electronic-7-5"
+  },
+  "N": {
+   "config": "[He] 2s2 2p3",
+   "orbital_s": "2s",
+   "eps_s_Ha": -0.676151,
+   "eps_s_eV": -18.399,
+   "orbital_p": "2p",
+   "eps_p_Ha": -0.266297,
+   "eps_p_eV": -7.2463,
+   "page": "https://www.nist.gov/pml/atomic-reference-data-electronic-structure-calculations/atomic-reference-data-electronic-7-91"
+  },
+  "O": {
+   "config": "[He] 2s2 2p4",
+   "orbital_s": "2s",
+   "eps_s_Ha": -0.871362,
+   "eps_s_eV": -23.711,
+   "orbital_p": "2p",
+   "eps_p_Ha": -0.338381,
+   "eps_p_eV": -9.2078,
+   "page": "https://www.nist.gov/pml/atomic-reference-data-electronic-structure-calculations/atomic-reference-data-electronic-7-6"
+  },
+  "F": {
+   "config": "[He] 2s2 2p5",
+   "orbital_s": "2s",
+   "eps_s_Ha": -1.086859,
+   "eps_s_eV": -29.5749,
+   "orbital_p": "2p",
+   "eps_p_Ha": -0.415606,
+   "eps_p_eV": -11.3092,
+   "page": "https://www.nist.gov/pml/atomic-reference-data-electronic-structure-calculations/atomic-reference-data-electronic-7-7"
+  },
+  "Ne": {
+   "config": "[He] 2s2 2p6",
+   "orbital_s": "2s",
+   "eps_s_Ha": -1.322809,
+   "eps_s_eV": -35.9955,
+   "orbital_p": "2p",
+   "eps_p_Ha": -0.498034,
+   "eps_p_eV": -13.5522,
+   "page": "https://www.nist.gov/pml/atomic-reference-data-electronic-structure-calculations/atomic-reference-data-electronic-7-8"
+  },
+  "Na": {
+   "config": "[Ne] 3s1",
+   "orbital_s": "3s",
+   "eps_s_Ha": -0.103415,
+   "eps_s_eV": -2.8141,
+   "orbital_p": null,
+   "eps_p_Ha": null,
+   "eps_p_eV": null,
+   "page": "https://www.nist.gov/pml/atomic-reference-data-electronic-structure-calculations/atomic-reference-data-electronic-7-9"
+  },
+  "Mg": {
+   "config": "[Ne] 3s2",
+   "orbital_s": "3s",
+   "eps_s_Ha": -0.175427,
+   "eps_s_eV": -4.7736,
+   "orbital_p": null,
+   "eps_p_Ha": null,
+   "eps_p_eV": null,
+   "page": "https://www.nist.gov/pml/atomic-reference-data-electronic-structure-calculations/atomic-reference-data-electronic-7-10"
+  },
+  "Al": {
+   "config": "[Ne] 3s2 3p1",
+   "orbital_s": "3s",
+   "eps_s_Ha": -0.286883,
+   "eps_s_eV": -7.8065,
+   "orbital_p": "3p",
+   "eps_p_Ha": -0.102545,
+   "eps_p_eV": -2.7904,
+   "page": "https://www.nist.gov/pml/atomic-reference-data-electronic-structure-calculations/atomic-reference-data-electronic-7-11"
+  },
+  "Si": {
+   "config": "[Ne] 3s2 3p2",
+   "orbital_s": "3s",
+   "eps_s_Ha": -0.398139,
+   "eps_s_eV": -10.8339,
+   "orbital_p": "3p",
+   "eps_p_Ha": -0.153293,
+   "eps_p_eV": -4.1713,
+   "page": "https://www.nist.gov/pml/atomic-reference-data-electronic-structure-calculations/atomic-reference-data-electronic-7-12"
+  },
+  "P": {
+   "config": "[Ne] 3s2 3p3",
+   "orbital_s": "3s",
+   "eps_s_Ha": -0.512364,
+   "eps_s_eV": -13.9421,
+   "orbital_p": "3p",
+   "eps_p_Ha": -0.20608,
+   "eps_p_eV": -5.6077,
+   "page": "https://www.nist.gov/pml/atomic-reference-data-electronic-structure-calculations/atomic-reference-data-electronic-7-13"
+  },
+  "S": {
+   "config": "[Ne] 3s2 3p4",
+   "orbital_s": "3s",
+   "eps_s_Ha": -0.630912,
+   "eps_s_eV": -17.168,
+   "orbital_p": "3p",
+   "eps_p_Ha": -0.261676,
+   "eps_p_eV": -7.1206,
+   "page": "https://www.nist.gov/pml/atomic-reference-data-electronic-structure-calculations/atomic-reference-data-electronic-7-14"
+  },
+  "Cl": {
+   "config": "[Ne] 3s2 3p5",
+   "orbital_s": "3s",
+   "eps_s_Ha": -0.754458,
+   "eps_s_eV": -20.5298,
+   "orbital_p": "3p",
+   "eps_p_Ha": -0.32038,
+   "eps_p_eV": -8.718,
+   "page": "https://www.nist.gov/pml/atomic-reference-data-electronic-structure-calculations/atomic-reference-data-electronic-7-15"
+  },
+  "Ar": {
+   "config": "[Ne] 3s2 3p6",
+   "orbital_s": "3s",
+   "eps_s_Ha": -0.883384,
+   "eps_s_eV": -24.0381,
+   "orbital_p": "3p",
+   "eps_p_Ha": -0.38233,
+   "eps_p_eV": -10.4037,
+   "page": "https://www.nist.gov/pml/atomic-reference-data-electronic-structure-calculations/atomic-reference-data-electronic-7-16"
+  },
+  "K": {
+   "config": "[Ar] 4s1",
+   "orbital_s": "4s",
+   "eps_s_Ha": -0.088815,
+   "eps_s_eV": -2.4168,
+   "orbital_p": null,
+   "eps_p_Ha": null,
+   "eps_p_eV": null,
+   "page": "https://www.nist.gov/pml/atomic-reference-data-electronic-structure-calculations/atomic-reference-data-electronic-7-18"
+  },
+  "Ca": {
+   "config": "[Ar] 4s2",
+   "orbital_s": "4s",
+   "eps_s_Ha": -0.141411,
+   "eps_s_eV": -3.848,
+   "orbital_p": null,
+   "eps_p_Ha": null,
+   "eps_p_eV": null,
+   "page": "https://www.nist.gov/pml/atomic-reference-data-electronic-structure-calculations/atomic-reference-data-electronic-7-19"
+  },
+  "Zn": {
+   "config": "[Ar] 3d10 4s2",
+   "orbital_s": "4s",
+   "eps_s_Ha": -0.222725,
+   "eps_s_eV": -6.0607,
+   "orbital_p": null,
+   "eps_p_Ha": null,
+   "eps_p_eV": null,
+   "page": "https://www.nist.gov/pml/atomic-reference-data-electronic-structure-calculations/atomic-reference-data-electronic-7-29"
+  },
+  "Ga": {
+   "config": "[Ar] 3d10 4s2 4p1",
+   "orbital_s": "4s",
+   "eps_s_Ha": -0.328019,
+   "eps_s_eV": -8.9259,
+   "orbital_p": "4p",
+   "eps_p_Ha": -0.101634,
+   "eps_p_eV": -2.7656,
+   "page": "https://www.nist.gov/pml/atomic-reference-data-electronic-structure-calculations/atomic-reference-data-electronic-7-30"
+  },
+  "Ge": {
+   "config": "[Ar] 3d10 4s2 4p2",
+   "orbital_s": "4s",
+   "eps_s_Ha": -0.426523,
+   "eps_s_eV": -11.6063,
+   "orbital_p": "4p",
+   "eps_p_Ha": -0.149882,
+   "eps_p_eV": -4.0785,
+   "page": "https://www.nist.gov/pml/atomic-reference-data-electronic-structure-calculations/atomic-reference-data-electronic-7-31"
+  },
+  "As": {
+   "config": "[Ar] 3d10 4s2 4p3",
+   "orbital_s": "4s",
+   "eps_s_Ha": -0.52367,
+   "eps_s_eV": -14.2498,
+   "orbital_p": "4p",
+   "eps_p_Ha": -0.197497,
+   "eps_p_eV": -5.3742,
+   "page": "https://www.nist.gov/pml/atomic-reference-data-electronic-structure-calculations/atomic-reference-data-electronic-7-32"
+  },
+  "Se": {
+   "config": "[Ar] 3d10 4s2 4p4",
+   "orbital_s": "4s",
+   "eps_s_Ha": -0.621248,
+   "eps_s_eV": -16.905,
+   "orbital_p": "4p",
+   "eps_p_Ha": -0.245806,
+   "eps_p_eV": -6.6887,
+   "page": "https://www.nist.gov/pml/atomic-reference-data-electronic-structure-calculations/atomic-reference-data-electronic-7-33"
+  },
+  "Br": {
+   "config": "[Ar] 3d10 4s2 4p5",
+   "orbital_s": "4s",
+   "eps_s_Ha": -0.720066,
+   "eps_s_eV": -19.594,
+   "orbital_p": "4p",
+   "eps_p_Ha": -0.295334,
+   "eps_p_eV": -8.0364,
+   "page": "https://www.nist.gov/pml/atomic-reference-data-electronic-structure-calculations/atomic-reference-data-electronic-7-34"
+  },
+  "Kr": {
+   "config": "[Ar] 3d10 4s2 4p6",
+   "orbital_s": "4s",
+   "eps_s_Ha": -0.820574,
+   "eps_s_eV": -22.329,
+   "orbital_p": "4p",
+   "eps_p_Ha": -0.34634,
+   "eps_p_eV": -9.4244,
+   "page": "https://www.nist.gov/pml/atomic-reference-data-electronic-structure-calculations/atomic-reference-data-electronic-7-35"
+  },
+  "Rb": {
+   "config": "[Kr] 5s1",
+   "orbital_s": "5s",
+   "eps_s_Ha": -0.085375,
+   "eps_s_eV": -2.3232,
+   "orbital_p": null,
+   "eps_p_Ha": null,
+   "eps_p_eV": null,
+   "page": "https://www.nist.gov/pml/atomic-reference-data-electronic-structure-calculations/atomic-reference-data-electronic-7-36"
+  },
+  "Sr": {
+   "config": "[Kr] 5s2",
+   "orbital_s": "5s",
+   "eps_s_Ha": -0.131793,
+   "eps_s_eV": -3.5863,
+   "orbital_p": null,
+   "eps_p_Ha": null,
+   "eps_p_eV": null,
+   "page": "https://www.nist.gov/pml/atomic-reference-data-electronic-structure-calculations/atomic-reference-data-electronic-7-37"
+  },
+  "Cd": {
+   "config": "[Kr] 4d10 5s2",
+   "orbital_s": "5s",
+   "eps_s_Ha": -0.204228,
+   "eps_s_eV": -5.5573,
+   "orbital_p": null,
+   "eps_p_Ha": null,
+   "eps_p_eV": null,
+   "page": "https://www.nist.gov/pml/atomic-reference-data-electronic-structure-calculations/atomic-reference-data-electronic-7-46"
+  },
+  "In": {
+   "config": "[Kr] 4d10 5s2 5p1",
+   "orbital_s": "5s",
+   "eps_s_Ha": -0.290497,
+   "eps_s_eV": -7.9048,
+   "orbital_p": "5p",
+   "eps_p_Ha": -0.101782,
+   "eps_p_eV": -2.7696,
+   "page": "https://www.nist.gov/pml/atomic-reference-data-electronic-structure-calculations/atomic-reference-data-electronic-7-47"
+  },
+  "Sn": {
+   "config": "[Kr] 4d10 5s2 5p2",
+   "orbital_s": "5s",
+   "eps_s_Ha": -0.369349,
+   "eps_s_eV": -10.0505,
+   "orbital_p": "5p",
+   "eps_p_Ha": -0.14445,
+   "eps_p_eV": -3.9307,
+   "page": "https://www.nist.gov/pml/atomic-reference-data-electronic-structure-calculations/atomic-reference-data-electronic-7-48"
+  },
+  "Sb": {
+   "config": "[Kr] 4d10 5s2 5p3",
+   "orbital_s": "5s",
+   "eps_s_Ha": -0.445605,
+   "eps_s_eV": -12.1255,
+   "orbital_p": "5p",
+   "eps_p_Ha": -0.185623,
+   "eps_p_eV": -5.0511,
+   "page": "https://www.nist.gov/pml/atomic-reference-data-electronic-structure-calculations/atomic-reference-data-electronic-7-49"
+  },
+  "Te": {
+   "config": "[Kr] 4d10 5s2 5p4",
+   "orbital_s": "5s",
+   "eps_s_Ha": -0.520997,
+   "eps_s_eV": -14.1771,
+   "orbital_p": "5p",
+   "eps_p_Ha": -0.226594,
+   "eps_p_eV": -6.1659,
+   "page": "https://www.nist.gov/pml/atomic-reference-data-electronic-structure-calculations/atomic-reference-data-electronic-7-50"
+  },
+  "I": {
+   "config": "[Kr] 4d10 5s2 5p5",
+   "orbital_s": "5s",
+   "eps_s_Ha": -0.596339,
+   "eps_s_eV": -16.2272,
+   "orbital_p": "5p",
+   "eps_p_Ha": -0.267904,
+   "eps_p_eV": -7.29,
+   "page": "https://www.nist.gov/pml/atomic-reference-data-electronic-structure-calculations/atomic-reference-data-electronic-7-51"
+  },
+  "Xe": {
+   "config": "[Kr] 4d10 5s2 5p6",
+   "orbital_s": "5s",
+   "eps_s_Ha": -0.672086,
+   "eps_s_eV": -18.2884,
+   "orbital_p": "5p",
+   "eps_p_Ha": -0.309835,
+   "eps_p_eV": -8.431,
+   "page": "https://www.nist.gov/pml/atomic-reference-data-electronic-structure-calculations/atomic-reference-data-electronic-7-52"
+  },
+  "Cs": {
+   "config": "[Xe] 6s1",
+   "orbital_s": "6s",
+   "eps_s_Ha": -0.078699,
+   "eps_s_eV": -2.1415,
+   "orbital_p": null,
+   "eps_p_Ha": null,
+   "eps_p_eV": null,
+   "page": "https://www.nist.gov/pml/atomic-reference-data-electronic-structure-calculations/atomic-reference-data-electronic-7-53"
+  },
+  "Ba": {
+   "config": "[Xe] 6s2",
+   "orbital_s": "6s",
+   "eps_s_Ha": -0.118967,
+   "eps_s_eV": -3.2373,
+   "orbital_p": null,
+   "eps_p_Ha": null,
+   "eps_p_eV": null,
+   "page": "https://www.nist.gov/pml/atomic-reference-data-electronic-structure-calculations/atomic-reference-data-electronic-7-54"
+  },
+  "Hg": {
+   "config": "[Xe] 4f14 5d10 6s2",
+   "orbital_s": "6s",
+   "eps_s_Ha": -0.205137,
+   "eps_s_eV": -5.5821,
+   "orbital_p": null,
+   "eps_p_Ha": null,
+   "eps_p_eV": null,
+   "page": "https://www.nist.gov/pml/atomic-reference-data-electronic-structure-calculations/atomic-reference-data-electronic-7-64"
+  },
+  "Tl": {
+   "config": "[Xe] 4f14 5d10 6s2 6p1",
+   "orbital_s": "6s",
+   "eps_s_Ha": -0.28502,
+   "eps_s_eV": -7.7558,
+   "orbital_p": "6p",
+   "eps_p_Ha": -0.101507,
+   "eps_p_eV": -2.7621,
+   "page": "https://www.nist.gov/pml/atomic-reference-data-electronic-structure-calculations/atomic-reference-data-electronic-7-65"
+  },
+  "Pb": {
+   "config": "[Xe] 4f14 5d10 6s2 6p2",
+   "orbital_s": "6s",
+   "eps_s_Ha": -0.357187,
+   "eps_s_eV": -9.7196,
+   "orbital_p": "6p",
+   "eps_p_Ha": -0.141831,
+   "eps_p_eV": -3.8594,
+   "page": "https://www.nist.gov/pml/atomic-reference-data-electronic-structure-calculations/atomic-reference-data-electronic-7-66"
+  },
+  "Bi": {
+   "config": "[Xe] 4f14 5d10 6s2 6p3",
+   "orbital_s": "6s",
+   "eps_s_Ha": -0.426129,
+   "eps_s_eV": -11.5956,
+   "orbital_p": "6p",
+   "eps_p_Ha": -0.180198,
+   "eps_p_eV": -4.9034,
+   "page": "https://www.nist.gov/pml/atomic-reference-data-electronic-structure-calculations/atomic-reference-data-electronic-7-67"
+  },
+  "Po": {
+   "config": "[Xe] 4f14 5d10 6s2 6p4",
+   "orbital_s": "6s",
+   "eps_s_Ha": -0.493528,
+   "eps_s_eV": -13.4296,
+   "orbital_p": "6p",
+   "eps_p_Ha": -0.217889,
+   "eps_p_eV": -5.9291,
+   "page": "https://www.nist.gov/pml/atomic-reference-data-electronic-structure-calculations/atomic-reference-data-electronic-7-68"
+  },
+  "At": {
+   "config": "[Xe] 4f14 5d10 6s2 6p5",
+   "orbital_s": "6s",
+   "eps_s_Ha": -0.560189,
+   "eps_s_eV": -15.2435,
+   "orbital_p": "6p",
+   "eps_p_Ha": -0.255453,
+   "eps_p_eV": -6.9512,
+   "page": "https://www.nist.gov/pml/atomic-reference-data-electronic-structure-calculations/atomic-reference-data-electronic-7-69"
+  },
+  "Rn": {
+   "config": "[Xe] 4f14 5d10 6s2 6p6",
+   "orbital_s": "6s",
+   "eps_s_Ha": -0.62657,
+   "eps_s_eV": -17.0498,
+   "orbital_p": "6p",
+   "eps_p_Ha": -0.29318,
+   "eps_p_eV": -7.9778,
+   "page": "https://www.nist.gov/pml/atomic-reference-data-electronic-structure-calculations/atomic-reference-data-electronic-7-70"
+  }
+ }
+}

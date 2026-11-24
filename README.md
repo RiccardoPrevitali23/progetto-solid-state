@@ -55,7 +55,7 @@ Si può salvare e ricaricare l'intera configurazione in JSON e passare dal tema 
 | Livello | Significato | Solutori |
 |---|---|---|
 | **A** | parametri empirici pubblicati, quantitativo | pseudopotenziale di Cohen–Bergstresser, tight-binding sp³s* di Vogl, Kane con i parametri di Vurgaftman |
-| **B** | modello per atomo, solo qualitativo | pseudopotenziale empty-core (Ashcroft) con schermo di Thomas–Fermi; tight-binding con i coefficienti universali di Harrison |
+| **B** | modello per atomo, solo qualitativo | pseudopotenziale empty-core (Ashcroft) con schermo di Thomas–Fermi; tight-binding con i coefficienti universali di Harrison e le energie atomiche LDA del NIST |
 | **C** | didattico | elettrone quasi libero (V uniforme sulla prima stella di G, fattore di struttura reale); elettrone libero |
 
 **Limiti**
@@ -64,7 +64,8 @@ Si può salvare e ricaricare l'intera configurazione in JSON e passare dal tema 
 - Il pseudopotenziale non include lo spin-orbita (Δ = 0).
 - Il pseudopotenziale locale di Cohen–Bergstresser dà E_P ≈ 18 eV per il GaAs, contro 28.8 eV di Vurgaftman.
 - Il tight-binding di Vogl non riproduce alcuni livelli profondi in X della loro Tabella 2 (fino a 0.6 eV).
-- Livello B: le energie atomiche ε_s, ε_p (Harrison) e i raggi r_c (empty-core) vanno inseriti a mano da una fonte.
+- Tight-binding di livello B: le energie atomiche ε_s, ε_p sono gli autovalori LDA del NIST, più superficiali dei valori Hartree-Fock con cui Harrison calibrò i suoi coefficienti. È una variante qualitativa, e con la base sp³ minima il Si risulta con il minimo della conduzione in L. Il NIST riporta solo gli orbitali occupati, quindi per i gruppi 1, 2 e 12 ε_p va inserito a mano.
+- Pseudopotenziale di livello B: i raggi r_c dell'empty-core vanno inseriti a mano da una fonte.
 
 ## Fonti dei dati
 
@@ -75,6 +76,7 @@ Verificati sulle fonti originali:
 - W. A. Harrison, *Tight-binding theory of molecules and solids*, Pure Appl. Chem. **61**, 2161 (1989): coefficienti universali η.
 - M. J. Mehl et al., *The AFLOW Library of Crystallographic Prototypes: Part 1*, Comput. Mater. Sci. **136**, S1 (2017): prototipi. Le posizioni sono verificate da `test_crystal.py` con spglib, a partire dal label.
 - B. A. Foreman, Phys. Rev. B **56**, R12748 (1997): rinormalizzazione di E_P.
+- S. Kotochigova, Z. H. Levine, E. L. Shirley, M. D. Stiles, C. W. Clark, *Atomic Reference Data for Electronic Structure Calculations*, NIST Standard Reference Database 141 (doi:10.18434/T4ZP4F); Phys. Rev. A **55**, 191 (1997): autovalori LDA degli orbitali s e p di valenza per 45 elementi.
 
 **Da verificare.** Le costanti reticolari dei preset che non vengono dalle fonti sopra (metalli, ionici, wurtzite, rutilo, grafite, β-Sn) sono segnate ⚠ nell'interfaccia e `params_verified: false` in `data/materials.json`.
 

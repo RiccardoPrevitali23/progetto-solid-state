@@ -491,6 +491,17 @@ def materials():
     return _MATS
 
 
+_NIST = None
+
+
+def nist_levels():
+    """Autovalori LDA di valenza (eV) dal NIST SRD 141, per elemento."""
+    global _NIST
+    if _NIST is None:
+        _NIST = load_json("atomic_levels_nist_lda.json")["elements"]
+    return _NIST
+
+
 def build_material(m):
     c = from_prototype(prototypes()[m["prototype"]], m["species"], m["params"], name=m["name"])
     c.meta["material"] = m["name"]
@@ -565,8 +576,17 @@ def solvers_for(crystal, sym=None, match=None):
     if "tb" in data and tetra:
         out["tb"] = dict(ok=True, level="A", why=f"Tight-binding sp3s* di Vogl et al. per {data['tb']}.")
     else:
-        out["tb"] = dict(ok=False, level="B",
-                         why="Servono le energie atomiche e_s, e_p (Harrison): inseriscile per usare i coefficienti universali.")
+        nist = nist_levels()
+        missing = sorted({s for s in crystal.species if s not in nist or nist[s]["eps_p_eV"] is None},
+                         key=lambda s: Z_OF[s])
+        if missing:
+            out["tb"] = dict(ok=False, level="B",
+                             why="Coefficienti universali di Harrison: mancano e_s/e_p per " + ", ".join(missing) +
+                                 " (il NIST riporta solo orbitali occupati). Puoi inserirli a mano.")
+        else:
+            out["tb"] = dict(ok=True, level="B",
+                             why="Coefficienti universali di Harrison (1989) con energie atomiche LDA del NIST: "
+                                 "variante qualitativa (Harrison usava valori Hartree-Fock), base sp3 minima.")
     if tetra:
         if "kane" in data:
             out["kane"] = dict(ok=True, level="A", why=f"Kane 8x8 con i parametri di Vurgaftman per {data['kane']}.")
