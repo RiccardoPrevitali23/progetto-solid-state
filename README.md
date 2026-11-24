@@ -1,60 +1,96 @@
 # k·p Explorer
 
-App desktop per esplorare il metodo k·p (Fisica dello Stato Solido, Lecture 05d pp. 33–48):
-bande di conduzione, heavy hole, light hole e split-off vicino a Γ in semiconduttori a gap diretta.
+App desktop per il corso di Fisica dello Stato Solido: dal cristallo alla massa efficace.
+Si costruisce il cristallo, si calcolano le bande e si applica il metodo k·p delle slide
+(Lecture 05d, pp. 33–48) in un punto qualsiasi della zona di Brillouin.
 
-## Installazione (una volta sola)
+## Installazione
 
-1. Installa **Python 3.9 o successivo** da https://www.python.org/downloads/
-   (su Windows spunta *"Add Python to PATH"*). Tkinter è già incluso.
-2. Apri un terminale nella cartella dell'app e lancia:
-   ```
-   pip install -r requirements.txt
-   ```
+Serve **Python 3.9 o successivo con Tkinter**.
+
+**macOS (Homebrew).** Il Python di Apple ha un Tk vecchio che disegna finestre vuote, quindi conviene usare quello di Homebrew:
+```
+brew install python@3.13 python-tk@3.13
+cd percorso/della/cartella
+python3.13 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+**Windows.** Installa Python da python.org (spunta *Add Python to PATH*), poi nella cartella:
+```
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+Le dipendenze sono `numpy`, `matplotlib`, `spglib`, `seekpath`, `gemmi` e `sv-ttk`. Hanno tutte wheel per Python 3.13 su macOS arm64 e Windows.
 
 ## Avvio
 
-- **Windows:** doppio clic su `avvia_windows.bat`
-- **macOS:** doppio clic su `avvia_mac.command` (la prima volta: tasto destro → Apri)
-- **Da terminale:** `python kp_app.py`
+- **macOS:** doppio clic su `avvia_mac.command` (la prima volta: Impostazioni di Sistema → Privacy e sicurezza → *Apri comunque*), oppure `python kp_app.py` con l'ambiente attivo.
+- **Windows:** doppio clic su `avvia_windows.bat`.
 
-Per controllare la fisica: `python test_kp.py`
+I launcher usano `.venv` se esiste e, se manca qualcosa, installano i requisiti.
 
-## I tre modelli
+**Test:** `python test_kp.py`, `python test_crystal.py`, `python test_engine.py`.
 
-| Modello | Cosa fa | Cosa mostra |
+## Flusso d'uso
+
+1. **Cristallo.** Ci sono quattro ingressi: *Preset*, *Manuale* (reticolo di Bravais, parametri e base), *Gruppo spaziale* (numero o simbolo H-M più le posizioni di Wyckoff) e *CIF* (per esempio dal [Crystallography Open Database](https://www.crystallography.net)).
+   - L'app verifica la simmetria con spglib, standardizza la cella primitiva e costruisce il percorso nella zona di Brillouin con seekpath (convenzione HPKOT). La trasformazione applicata alla cella viene mostrata nella scheda.
+   - La scheda descrittiva riporta gruppo spaziale, gruppo puntuale, inversione, cella convenzionale e primitiva, elettroni di valenza, il confronto col database e i solutori applicabili.
+   - Nella stessa schermata ci sono i parametri elettronici, precompilati dove esistono dati verificati.
+2. **Bande.** Sono attivi solo i solutori applicabili; il più accurato è il predefinito. Il percorso è quello di seekpath, con le etichette dei punti. Si può controllare la convergenza in E_cut, sovrapporre un secondo solutore ed esportare in PNG, SVG o CSV.
+3. **k·p.** Si sceglie k0 cliccando sulla zona di Brillouin o sul grafico delle bande, e poi un blocco di bande.
+   - Una banda non degenere dà il tensore di massa al 2° ordine (slide p. 48). Più bande danno la partizione di Löwdin, con o senza bande remote.
+   - Il grafico confronta k·p e bande complete ed evidenzia dove l'errore supera la soglia.
+   - Per diamante e zincoblenda, E_G ed E_P calcolati in Γ si possono copiare nei parametri del Kane.
+4. **Masse e DOS** (solo diamante e zincoblenda): i modelli delle slide (formule di p. 41, Kane 8×8, 8×8 con bande remote), con cursore (E, v_g, massa di curvatura e massa di velocità), massa in funzione della gap, superfici isoenergetiche e densità degli stati.
+
+Si può salvare e ricaricare l'intera configurazione in JSON e passare dal tema chiaro a quello scuro.
+
+## Solutori e livelli di affidabilità
+
+| Livello | Significato | Solutori |
 |---|---|---|
-| **Slide** (tratteggio) | Formule di p. 41: perturbazioni al 2° ordine | Bande paraboliche e isotrope |
-| **Kane 8×8 esatto** (puntini) | Stessa fisica, matrice 8×8 diagonalizzata esattamente | Non-parabolicità a k grandi |
-| **8×8 + bande remote** (continuo) | Aggiunge le bande lontane (parametri di Luttinger) | Heavy hole corretta, anisotropia [100]/[110]/[111] |
+| **A** | parametri empirici pubblicati, quantitativo | pseudopotenziale di Cohen–Bergstresser, tight-binding sp³s* di Vogl, Kane con i parametri di Vurgaftman |
+| **B** | modello per atomo, solo qualitativo | pseudopotenziale empty-core (Ashcroft) con schermo di Thomas–Fermi; tight-binding con i coefficienti universali di Harrison |
+| **C** | didattico | elettrone quasi libero (V uniforme sulla prima stella di G, fattore di struttura reale); elettrone libero |
 
-## Le tre schede
+**Limiti**
+- Reticolo e base fissano simmetria e zona di Brillouin, **non le energie**. Senza parametri empirici le bande sono solo qualitative (B) o didattiche (C).
+- Il Kane 8×8 vale solo per diamante e zincoblenda vicino a Γ.
+- Il pseudopotenziale non include lo spin-orbita (Δ = 0).
+- Il pseudopotenziale locale di Cohen–Bergstresser dà E_P ≈ 18 eV per il GaAs, contro 28.8 eV di Vurgaftman.
+- Il tight-binding di Vogl non riproduce alcuni livelli profondi in X della loro Tabella 2 (fino a 0.6 eV).
+- Livello B: le energie atomiche ε_s, ε_p (Harrison) e i raggi r_c (empty-core) vanno inseriti a mano da una fonte.
 
-1. **Struttura a bande**: bande dei tre modelli lungo due direzioni a scelta, con la tabella delle masse efficaci in Γ.
-   Clicca o trascina sul grafico per un **cursore**: per ogni banda mostra energia, velocità di gruppo,
-   massa di curvatura e massa di velocità nel punto scelto. Così si vede la non-parabolicità.
-2. **Massa efficace vs gap**: la formula delle slide confrontata con le masse misurate dei materiali.
-3. **Superfici isoenergetiche e DOS**: la superficie E = costante in 3D (sfera per l'elettrone,
-   cubo "gonfio" per la heavy hole per il warping) e la densità degli stati, confrontata con quella
-   parabolica, con la massa di densità degli stati.
+## Fonti dei dati
 
-## Struttura dei file
+Verificati sulle fonti originali:
+- M. L. Cohen, T. K. Bergstresser, *Band structures and pseudopotential form factors for fourteen semiconductors of the diamond and zinc-blende structures*, Phys. Rev. **141**, 789 (1966): form factor (Tab. II), costanti reticolari e splitting (Tab. I).
+- P. Vogl, H. P. Hjalmarson, J. D. Dow, *A semi-empirical tight-binding theory of the electronic structure of semiconductors*, J. Phys. Chem. Solids **44**, 365 (1983): parametri sp³s* (Tab. 1), lunghezze di legame ed energie di riferimento (Tab. 2).
+- I. Vurgaftman, J. R. Meyer, L. R. Ram-Mohan, *Band parameters for III–V compound semiconductors and their alloys*, J. Appl. Phys. **89**, 5815 (2001): GaAs, InAs, InP, GaSb, InSb.
+- W. A. Harrison, *Tight-binding theory of molecules and solids*, Pure Appl. Chem. **61**, 2161 (1989): coefficienti universali η.
+- M. J. Mehl et al., *The AFLOW Library of Crystallographic Prototypes: Part 1*, Comput. Mater. Sci. **136**, S1 (2017): prototipi. Le posizioni sono verificate da `test_crystal.py` con spglib, a partire dal label.
+- B. A. Foreman, Phys. Rev. B **56**, R12748 (1997): rinormalizzazione di E_P.
 
-- `kp_core.py`: fisica (hamiltoniana 8×8, spin-orbita, masse, parametri dei materiali)
-- `kp_app.py`: interfaccia grafica (Tkinter + matplotlib)
-- `test_kp.py`: controlli di coerenza
+**Da verificare.** Le costanti reticolari dei preset che non vengono dalle fonti sopra (metalli, ionici, wurtzite, rutilo, grafite, β-Sn) sono segnate ⚠ nell'interfaccia e `params_verified: false` in `data/materials.json`.
 
-## Fonti dei parametri
+Software usato: spglib (A. Togo et al.), seekpath (Y. Hinuma et al., Comput. Mater. Sci. **128**, 140 (2017)), gemmi.
 
-I. Vurgaftman, J. R. Meyer, L. R. Ram-Mohan, *Band parameters for III–V compound semiconductors
-and their alloys*, J. Appl. Phys. **89**, 5815 (2001). Valori a 0 K.
-La rinormalizzazione di E_P segue B. A. Foreman, Phys. Rev. B **56**, R12748 (1997).
+## Struttura
 
-## Creare un eseguibile (facoltativo)
-
-```
-pip install pyinstaller
-pyinstaller --onefile --windowed kp_app.py
-```
-L'eseguibile viene creato in `dist/` e gira senza Python installato,
-ma solo sul sistema operativo su cui l'hai creato.
+| File | Contenuto |
+|---|---|
+| `kp_app.py` | interfaccia a passi |
+| `kp_step4.py` | passo 4 (modelli delle slide) |
+| `ui_widgets.py` | componenti dell'interfaccia |
+| `crystal.py` | cristallo, simmetria, zona di Brillouin, database, scheda |
+| `epm.py` | onde piane e pseudopotenziali |
+| `kp_general.py` | k·p generale e partizione di Löwdin |
+| `tb.py` | tight-binding di Slater-Koster |
+| `kp_core.py` | Kane 8×8, formule delle slide, superfici e DOS |
+| `data/` | prototipi, materiali e parametri, con le fonti |
+| `test_*.py` | test |

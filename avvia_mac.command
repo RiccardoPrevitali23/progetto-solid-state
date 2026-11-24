@@ -2,21 +2,27 @@
 # Avvio di k·p Explorer su macOS
 cd "$(dirname "$0")"
 
-if ! command -v python3 >/dev/null 2>&1; then
-  echo "Python 3 non trovato. Installalo da https://www.python.org/downloads/"
-  read -p "Premi Invio per chiudere..."; exit 1
+if [ -x ".venv/bin/python" ]; then
+  PY=".venv/bin/python"
+else
+  PY=""
+  for p in python3.13 python3.12 python3.11 python3; do
+    if command -v "$p" >/dev/null 2>&1 && "$p" -c "import tkinter; assert tkinter.TkVersion >= 8.6" >/dev/null 2>&1; then
+      PY="$p"; break
+    fi
+  done
+  if [ -z "$PY" ]; then
+    echo "Serve Python con Tkinter 8.6. Con Homebrew: brew install python@3.13 python-tk@3.13"
+    read -p "Premi Invio per chiudere..."; exit 1
+  fi
+  echo "Creo l'ambiente virtuale .venv con $PY ..."
+  "$PY" -m venv .venv || { read -p "Creazione fallita. Premi Invio..."; exit 1; }
+  PY=".venv/bin/python"
 fi
 
-if ! python3 -c "import tkinter" >/dev/null 2>&1; then
-  echo "Questo Python non ha Tkinter (succede con il Python di Homebrew o di Xcode)."
-  echo "Installa Python da https://www.python.org/downloads/ oppure: brew install python-tk"
-  read -p "Premi Invio per chiudere..."; exit 1
+if ! "$PY" -c "import numpy, matplotlib, spglib, seekpath, gemmi" >/dev/null 2>&1; then
+  echo "Installo i requisiti..."
+  "$PY" -m pip install -r requirements.txt || { read -p "Installazione fallita. Premi Invio..."; exit 1; }
 fi
 
-if ! python3 -c "import numpy, matplotlib" >/dev/null 2>&1; then
-  echo "Installo numpy e matplotlib..."
-  python3 -m pip install --user numpy matplotlib || {
-    read -p "Installazione fallita. Premi Invio per chiudere..."; exit 1; }
-fi
-
-python3 kp_app.py || read -p "L'app si e' chiusa con un errore (vedi sopra). Premi Invio per chiudere..."
+"$PY" kp_app.py || read -p "L'app si e' chiusa con un errore (vedi sopra). Premi Invio per chiudere..."
