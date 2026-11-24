@@ -107,8 +107,11 @@ class TightBinding:
         if not self.n_electrons or self.n_electrons % 2:
             return None
         nv = self.n_electrons // 2
+        if E.shape[1] <= nv:
+            return None
         vbm, cbm = E[:, nv - 1].max(), E[:, nv].min()
-        return dict(n_valence_bands=nv, vbm=vbm, cbm=cbm, gap=cbm - vbm)
+        return dict(n_valence_bands=nv, vbm=vbm, cbm=cbm, gap=cbm - vbm,
+                    k_vbm=int(E[:, nv - 1].argmax()), k_cbm=int(E[:, nv].argmin()))
 
 
 def vogl_model(prim, entry, anion_species, n_electrons=8):

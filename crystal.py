@@ -578,8 +578,9 @@ def solvers_for(crystal, sym=None, match=None):
                            why="Il Kane 8x8 vale solo per diamante/zincoblenda vicino a Gamma.")
     out["kp_general"] = dict(ok=True, level=out["epm"]["level"],
                              why="k.p in un k0 qualsiasi dalle autofunzioni del pseudopotenziale.")
+    # predefinito: il piu' accurato fra quelli che funzionano senza dati da inserire
     order = ["kane", "tb", "epm", "nfe", "free"]
-    default = next((s for s in order if out[s]["ok"] and out[s]["level"] == "A"), "epm")
+    default = next((s for s in order if out[s]["ok"] and out[s]["level"] == "A"), "nfe")
     return out, default
 
 
