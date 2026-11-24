@@ -1,2 +1,6 @@
 numpy
 matplotlib
+spglib
+seekpath
+gemmi
+sv-ttk
