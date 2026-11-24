@@ -1,0 +1,635 @@
+{
+ "_note": "params_verified = false: valori da verificare, mostrati come tali nell'interfaccia.",
+ "materials": [
+  {
+   "name": "Silicio",
+   "formula": "Si",
+   "prototype": "diamond",
+   "species": {
+    "A": "Si"
+   },
+   "params": {
+    "a": 5.43
+   },
+   "electronic_type": "semiconductor",
+   "params_source": "Cohen-Bergstresser 1966, Tab. I",
+   "params_verified": true,
+   "data": {
+    "epm": "Si",
+    "tb": "Si"
+   },
+   "note": ""
+  },
+  {
+   "name": "Germanio",
+   "formula": "Ge",
+   "prototype": "diamond",
+   "species": {
+    "A": "Ge"
+   },
+   "params": {
+    "a": 5.66
+   },
+   "electronic_type": "semiconductor",
+   "params_source": "Cohen-Bergstresser 1966, Tab. I",
+   "params_verified": true,
+   "data": {
+    "epm": "Ge",
+    "tb": "Ge"
+   },
+   "note": ""
+  },
+  {
+   "name": "Stagno grigio (alfa-Sn)",
+   "formula": "Sn",
+   "prototype": "diamond",
+   "species": {
+    "A": "Sn"
+   },
+   "params": {
+    "a": 6.49
+   },
+   "electronic_type": "semimetal",
+   "params_source": "Cohen-Bergstresser 1966, Tab. I",
+   "params_verified": true,
+   "data": {
+    "epm": "Sn",
+    "tb": "Sn"
+   },
+   "note": ""
+  },
+  {
+   "name": "GaP",
+   "formula": "GaP",
+   "prototype": "zincblende",
+   "species": {
+    "A": "P",
+    "B": "Ga"
+   },
+   "params": {
+    "a": 5.44
+   },
+   "electronic_type": "semiconductor",
+   "params_source": "Cohen-Bergstresser 1966, Tab. I",
+   "params_verified": true,
+   "data": {
+    "epm": "GaP",
+    "tb": "GaP"
+   },
+   "note": ""
+  },
+  {
+   "name": "GaAs",
+   "formula": "GaAs",
+   "prototype": "zincblende",
+   "species": {
+    "A": "As",
+    "B": "Ga"
+   },
+   "params": {
+    "a": 5.64
+   },
+   "electronic_type": "semiconductor",
+   "params_source": "Cohen-Bergstresser 1966, Tab. I",
+   "params_verified": true,
+   "data": {
+    "epm": "GaAs",
+    "tb": "GaAs",
+    "kane": "GaAs"
+   },
+   "note": ""
+  },
+  {
+   "name": "AlSb",
+   "formula": "AlSb",
+   "prototype": "zincblende",
+   "species": {
+    "A": "Sb",
+    "B": "Al"
+   },
+   "params": {
+    "a": 6.13
+   },
+   "electronic_type": "semiconductor",
+   "params_source": "Cohen-Bergstresser 1966, Tab. I",
+   "params_verified": true,
+   "data": {
+    "epm": "AlSb",
+    "tb": "AlSb"
+   },
+   "note": ""
+  },
+  {
+   "name": "InP",
+   "formula": "InP",
+   "prototype": "zincblende",
+   "species": {
+    "A": "P",
+    "B": "In"
+   },
+   "params": {
+    "a": 5.86
+   },
+   "electronic_type": "semiconductor",
+   "params_source": "Cohen-Bergstresser 1966, Tab. I",
+   "params_verified": true,
+   "data": {
+    "epm": "InP",
+    "tb": "InP",
+    "kane": "InP"
+   },
+   "note": ""
+  },
+  {
+   "name": "GaSb",
+   "formula": "GaSb",
+   "prototype": "zincblende",
+   "species": {
+    "A": "Sb",
+    "B": "Ga"
+   },
+   "params": {
+    "a": 6.12
+   },
+   "electronic_type": "semiconductor",
+   "params_source": "Cohen-Bergstresser 1966, Tab. I",
+   "params_verified": true,
+   "data": {
+    "epm": "GaSb",
+    "tb": "GaSb",
+    "kane": "GaSb"
+   },
+   "note": ""
+  },
+  {
+   "name": "InAs",
+   "formula": "InAs",
+   "prototype": "zincblende",
+   "species": {
+    "A": "As",
+    "B": "In"
+   },
+   "params": {
+    "a": 6.04
+   },
+   "electronic_type": "semiconductor",
+   "params_source": "Cohen-Bergstresser 1966, Tab. I",
+   "params_verified": true,
+   "data": {
+    "epm": "InAs",
+    "tb": "InAs",
+    "kane": "InAs"
+   },
+   "note": ""
+  },
+  {
+   "name": "InSb",
+   "formula": "InSb",
+   "prototype": "zincblende",
+   "species": {
+    "A": "Sb",
+    "B": "In"
+   },
+   "params": {
+    "a": 6.48
+   },
+   "electronic_type": "semiconductor",
+   "params_source": "Cohen-Bergstresser 1966, Tab. I",
+   "params_verified": true,
+   "data": {
+    "epm": "InSb",
+    "tb": "InSb",
+    "kane": "InSb"
+   },
+   "note": ""
+  },
+  {
+   "name": "ZnS",
+   "formula": "ZnS",
+   "prototype": "zincblende",
+   "species": {
+    "A": "S",
+    "B": "Zn"
+   },
+   "params": {
+    "a": 5.41
+   },
+   "electronic_type": "semiconductor",
+   "params_source": "Cohen-Bergstresser 1966, Tab. I",
+   "params_verified": true,
+   "data": {
+    "epm": "ZnS"
+   },
+   "note": ""
+  },
+  {
+   "name": "ZnSe",
+   "formula": "ZnSe",
+   "prototype": "zincblende",
+   "species": {
+    "A": "Se",
+    "B": "Zn"
+   },
+   "params": {
+    "a": 5.65
+   },
+   "electronic_type": "semiconductor",
+   "params_source": "Cohen-Bergstresser 1966, Tab. I",
+   "params_verified": true,
+   "data": {
+    "epm": "ZnSe",
+    "tb": "ZnSe"
+   },
+   "note": ""
+  },
+  {
+   "name": "ZnTe",
+   "formula": "ZnTe",
+   "prototype": "zincblende",
+   "species": {
+    "A": "Te",
+    "B": "Zn"
+   },
+   "params": {
+    "a": 6.07
+   },
+   "electronic_type": "semiconductor",
+   "params_source": "Cohen-Bergstresser 1966, Tab. I",
+   "params_verified": true,
+   "data": {
+    "epm": "ZnTe",
+    "tb": "ZnTe"
+   },
+   "note": ""
+  },
+  {
+   "name": "CdTe",
+   "formula": "CdTe",
+   "prototype": "zincblende",
+   "species": {
+    "A": "Te",
+    "B": "Cd"
+   },
+   "params": {
+    "a": 6.41
+   },
+   "electronic_type": "semiconductor",
+   "params_source": "Cohen-Bergstresser 1966, Tab. I",
+   "params_verified": true,
+   "data": {
+    "epm": "CdTe"
+   },
+   "note": ""
+  },
+  {
+   "name": "AlP",
+   "formula": "AlP",
+   "prototype": "zincblende",
+   "species": {
+    "A": "P",
+    "B": "Al"
+   },
+   "params": {
+    "a": 5.4502
+   },
+   "electronic_type": "semiconductor",
+   "params_source": "Vogl 1983, Tab. 2 (a = 4d/sqrt(3) dalla lunghezza di legame d)",
+   "params_verified": true,
+   "data": {
+    "tb": "AlP"
+   },
+   "note": ""
+  },
+  {
+   "name": "AlAs",
+   "formula": "AlAs",
+   "prototype": "zincblende",
+   "species": {
+    "A": "As",
+    "B": "Al"
+   },
+   "params": {
+    "a": 5.658
+   },
+   "electronic_type": "semiconductor",
+   "params_source": "Vogl 1983, Tab. 2 (a = 4d/sqrt(3) dalla lunghezza di legame d)",
+   "params_verified": true,
+   "data": {
+    "tb": "AlAs"
+   },
+   "note": ""
+  },
+  {
+   "name": "Diamante",
+   "formula": "C",
+   "prototype": "diamond",
+   "species": {
+    "A": "C"
+   },
+   "params": {
+    "a": 3.5565
+   },
+   "electronic_type": "insulator",
+   "params_source": "Vogl 1983, Tab. 2 (a = 4d/sqrt(3) dalla lunghezza di legame d)",
+   "params_verified": true,
+   "data": {
+    "tb": "C"
+   },
+   "note": ""
+  },
+  {
+   "name": "Carburo di silicio (3C)",
+   "formula": "SiC",
+   "prototype": "zincblende",
+   "species": {
+    "A": "C",
+    "B": "Si"
+   },
+   "params": {
+    "a": 4.3417
+   },
+   "electronic_type": "semiconductor",
+   "params_source": "Vogl 1983, Tab. 2 (a = 4d/sqrt(3) dalla lunghezza di legame d)",
+   "params_verified": true,
+   "data": {
+    "tb": "SiC"
+   },
+   "note": "In Vogl l'anione e' C."
+  },
+  {
+   "name": "Rame",
+   "formula": "Cu",
+   "prototype": "fcc",
+   "species": {
+    "A": "Cu"
+   },
+   "params": {
+    "a": 3.61
+   },
+   "electronic_type": "metal",
+   "params_source": "da verificare (scritto a memoria)",
+   "params_verified": false,
+   "data": {},
+   "note": ""
+  },
+  {
+   "name": "Alluminio",
+   "formula": "Al",
+   "prototype": "fcc",
+   "species": {
+    "A": "Al"
+   },
+   "params": {
+    "a": 4.05
+   },
+   "electronic_type": "metal",
+   "params_source": "da verificare (scritto a memoria)",
+   "params_verified": false,
+   "data": {},
+   "note": ""
+  },
+  {
+   "name": "Sodio",
+   "formula": "Na",
+   "prototype": "bcc",
+   "species": {
+    "A": "Na"
+   },
+   "params": {
+    "a": 4.29
+   },
+   "electronic_type": "metal",
+   "params_source": "da verificare (scritto a memoria)",
+   "params_verified": false,
+   "data": {},
+   "note": ""
+  },
+  {
+   "name": "Ferro (alfa)",
+   "formula": "Fe",
+   "prototype": "bcc",
+   "species": {
+    "A": "Fe"
+   },
+   "params": {
+    "a": 2.87
+   },
+   "electronic_type": "metal",
+   "params_source": "da verificare (scritto a memoria)",
+   "params_verified": false,
+   "data": {},
+   "note": ""
+  },
+  {
+   "name": "Tungsteno",
+   "formula": "W",
+   "prototype": "bcc",
+   "species": {
+    "A": "W"
+   },
+   "params": {
+    "a": 3.16
+   },
+   "electronic_type": "metal",
+   "params_source": "da verificare (scritto a memoria)",
+   "params_verified": false,
+   "data": {},
+   "note": ""
+  },
+  {
+   "name": "Polonio (alfa)",
+   "formula": "Po",
+   "prototype": "sc",
+   "species": {
+    "A": "Po"
+   },
+   "params": {
+    "a": 3.35
+   },
+   "electronic_type": "metal",
+   "params_source": "da verificare (scritto a memoria)",
+   "params_verified": false,
+   "data": {},
+   "note": ""
+  },
+  {
+   "name": "Magnesio",
+   "formula": "Mg",
+   "prototype": "hcp",
+   "species": {
+    "A": "Mg"
+   },
+   "params": {
+    "a": 3.21,
+    "c": 5.21
+   },
+   "electronic_type": "metal",
+   "params_source": "da verificare (scritto a memoria)",
+   "params_verified": false,
+   "data": {},
+   "note": ""
+  },
+  {
+   "name": "Cloruro di sodio",
+   "formula": "NaCl",
+   "prototype": "rocksalt",
+   "species": {
+    "A": "Cl",
+    "B": "Na"
+   },
+   "params": {
+    "a": 5.64
+   },
+   "electronic_type": "insulator",
+   "params_source": "da verificare (scritto a memoria)",
+   "params_verified": false,
+   "data": {},
+   "note": ""
+  },
+  {
+   "name": "Cloruro di cesio",
+   "formula": "CsCl",
+   "prototype": "cscl",
+   "species": {
+    "A": "Cl",
+    "B": "Cs"
+   },
+   "params": {
+    "a": 4.12
+   },
+   "electronic_type": "insulator",
+   "params_source": "da verificare (scritto a memoria)",
+   "params_verified": false,
+   "data": {},
+   "note": ""
+  },
+  {
+   "name": "Fluorite",
+   "formula": "CaF2",
+   "prototype": "fluorite",
+   "species": {
+    "A": "Ca",
+    "B": "F"
+   },
+   "params": {
+    "a": 5.46
+   },
+   "electronic_type": "insulator",
+   "params_source": "da verificare (scritto a memoria)",
+   "params_verified": false,
+   "data": {},
+   "note": ""
+  },
+  {
+   "name": "Titanato di stronzio",
+   "formula": "SrTiO3",
+   "prototype": "perovskite",
+   "species": {
+    "A": "Sr",
+    "B": "O",
+    "C": "Ti"
+   },
+   "params": {
+    "a": 3.905
+   },
+   "electronic_type": "insulator",
+   "params_source": "da verificare (scritto a memoria)",
+   "params_verified": false,
+   "data": {},
+   "note": ""
+  },
+  {
+   "name": "Rutilo",
+   "formula": "TiO2",
+   "prototype": "rutile",
+   "species": {
+    "A": "O",
+    "B": "Ti"
+   },
+   "params": {
+    "a": 4.594,
+    "c": 2.959,
+    "x": 0.305
+   },
+   "electronic_type": "insulator",
+   "params_source": "da verificare (scritto a memoria)",
+   "params_verified": false,
+   "data": {},
+   "note": ""
+  },
+  {
+   "name": "Grafite",
+   "formula": "C",
+   "prototype": "graphite",
+   "species": {
+    "A": "C"
+   },
+   "params": {
+    "a": 2.46,
+    "c": 6.71
+   },
+   "electronic_type": "semimetal",
+   "params_source": "da verificare (scritto a memoria)",
+   "params_verified": false,
+   "data": {},
+   "note": ""
+  },
+  {
+   "name": "Nitruro di gallio (wurtzite)",
+   "formula": "GaN",
+   "prototype": "wurtzite",
+   "species": {
+    "A": "N",
+    "B": "Ga"
+   },
+   "params": {
+    "a": 3.19,
+    "c": 5.19,
+    "z1": 0.0,
+    "z2": 0.377
+   },
+   "electronic_type": "semiconductor",
+   "params_source": "da verificare (scritto a memoria)",
+   "params_verified": false,
+   "data": {},
+   "note": ""
+  },
+  {
+   "name": "Ossido di zinco",
+   "formula": "ZnO",
+   "prototype": "wurtzite",
+   "species": {
+    "A": "O",
+    "B": "Zn"
+   },
+   "params": {
+    "a": 3.25,
+    "c": 5.21,
+    "z1": 0.0,
+    "z2": 0.382
+   },
+   "electronic_type": "semiconductor",
+   "params_source": "da verificare (scritto a memoria)",
+   "params_verified": false,
+   "data": {},
+   "note": ""
+  },
+  {
+   "name": "Stagno bianco (beta-Sn)",
+   "formula": "Sn",
+   "prototype": "beta_sn",
+   "species": {
+    "A": "Sn"
+   },
+   "params": {
+    "a": 5.83,
+    "c": 3.18
+   },
+   "electronic_type": "metal",
+   "params_source": "da verificare (scritto a memoria)",
+   "params_verified": false,
+   "data": {},
+   "note": ""
+  }
+ ]
+}

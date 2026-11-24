@@ -1,0 +1,532 @@
+{
+ "_source": "Label, Strukturbericht e siti di Wyckoff: AFLOW Library of Crystallographic Prototypes (M. J. Mehl et al., Comput. Mater. Sci. 136, S1 (2017)). Le posizioni sono verificate da test_crystal.py ricavando gruppo spaziale e lettere di Wyckoff con spglib e confrontandoli col label.",
+ "prototypes": [
+  {
+   "id": "fcc",
+   "name": "Cubica a facce centrate (rame)",
+   "aflow_label": "A_cF4_225_a",
+   "strukturbericht": "A1",
+   "lattice": "cubic",
+   "centering": "F",
+   "sites": [
+    {
+     "s": "A",
+     "w": "4a",
+     "xyz": [
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   "params": [
+    "a"
+   ],
+   "note": ""
+  },
+  {
+   "id": "bcc",
+   "name": "Cubica a corpo centrato (tungsteno)",
+   "aflow_label": "A_cI2_229_a",
+   "strukturbericht": "A2",
+   "lattice": "cubic",
+   "centering": "I",
+   "sites": [
+    {
+     "s": "A",
+     "w": "2a",
+     "xyz": [
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   "params": [
+    "a"
+   ],
+   "note": ""
+  },
+  {
+   "id": "sc",
+   "name": "Cubica semplice (alfa-polonio)",
+   "aflow_label": "A_cP1_221_a",
+   "strukturbericht": "Ah",
+   "lattice": "cubic",
+   "centering": "P",
+   "sites": [
+    {
+     "s": "A",
+     "w": "1a",
+     "xyz": [
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   "params": [
+    "a"
+   ],
+   "note": ""
+  },
+  {
+   "id": "hcp",
+   "name": "Esagonale compatta (magnesio)",
+   "aflow_label": "A_hP2_194_c",
+   "strukturbericht": "A3",
+   "lattice": "hexagonal",
+   "centering": "P",
+   "sites": [
+    {
+     "s": "A",
+     "w": "2c",
+     "xyz": [
+      [
+       0.3333333333333333,
+       0.6666666666666666,
+       0.25
+      ],
+      [
+       0.6666666666666666,
+       0.3333333333333333,
+       0.75
+      ]
+     ]
+    }
+   ],
+   "params": [
+    "a",
+    "c"
+   ],
+   "note": ""
+  },
+  {
+   "id": "diamond",
+   "name": "Diamante",
+   "aflow_label": "A_cF8_227_a",
+   "strukturbericht": "A4",
+   "lattice": "cubic",
+   "centering": "F",
+   "sites": [
+    {
+     "s": "A",
+     "w": "8a",
+     "xyz": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0.25,
+       0.25,
+       0.25
+      ]
+     ]
+    }
+   ],
+   "params": [
+    "a"
+   ],
+   "note": ""
+  },
+  {
+   "id": "zincblende",
+   "name": "Zincoblenda (ZnS)",
+   "aflow_label": "AB_cF8_216_a_c",
+   "strukturbericht": "B3",
+   "lattice": "cubic",
+   "centering": "F",
+   "sites": [
+    {
+     "s": "A",
+     "w": "4a",
+     "xyz": [
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    },
+    {
+     "s": "B",
+     "w": "4c",
+     "xyz": [
+      [
+       0.25,
+       0.25,
+       0.25
+      ]
+     ]
+    }
+   ],
+   "params": [
+    "a"
+   ],
+   "note": "A = anione (S), B = catione (Zn), come nel label AFLOW"
+  },
+  {
+   "id": "wurtzite",
+   "name": "Wurtzite (ZnS)",
+   "aflow_label": "AB_hP4_186_b_b",
+   "strukturbericht": "B4",
+   "lattice": "hexagonal",
+   "centering": "P",
+   "sites": [
+    {
+     "s": "A",
+     "w": "2b",
+     "xyz": [
+      [
+       0.3333333333333333,
+       0.6666666666666666,
+       "z1"
+      ],
+      [
+       0.6666666666666666,
+       0.3333333333333333,
+       "z1+0.5"
+      ]
+     ]
+    },
+    {
+     "s": "B",
+     "w": "2b",
+     "xyz": [
+      [
+       0.3333333333333333,
+       0.6666666666666666,
+       "z2"
+      ],
+      [
+       0.6666666666666666,
+       0.3333333333333333,
+       "z2+0.5"
+      ]
+     ]
+    }
+   ],
+   "params": [
+    "a",
+    "c",
+    "z1",
+    "z2"
+   ],
+   "note": "Geometria ideale (intorno uguale alla zincoblenda): c/a = sqrt(8/3), z2 - z1 = 3/8 (AFLOW)"
+  },
+  {
+   "id": "rocksalt",
+   "name": "Salgemma (NaCl)",
+   "aflow_label": "AB_cF8_225_a_b",
+   "strukturbericht": "B1",
+   "lattice": "cubic",
+   "centering": "F",
+   "sites": [
+    {
+     "s": "A",
+     "w": "4a",
+     "xyz": [
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    },
+    {
+     "s": "B",
+     "w": "4b",
+     "xyz": [
+      [
+       0.5,
+       0.5,
+       0.5
+      ]
+     ]
+    }
+   ],
+   "params": [
+    "a"
+   ],
+   "note": ""
+  },
+  {
+   "id": "cscl",
+   "name": "Cloruro di cesio (CsCl)",
+   "aflow_label": "AB_cP2_221_a_b",
+   "strukturbericht": "B2",
+   "lattice": "cubic",
+   "centering": "P",
+   "sites": [
+    {
+     "s": "A",
+     "w": "1a",
+     "xyz": [
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    },
+    {
+     "s": "B",
+     "w": "1b",
+     "xyz": [
+      [
+       0.5,
+       0.5,
+       0.5
+      ]
+     ]
+    }
+   ],
+   "params": [
+    "a"
+   ],
+   "note": ""
+  },
+  {
+   "id": "fluorite",
+   "name": "Fluorite (CaF2)",
+   "aflow_label": "AB2_cF12_225_a_c",
+   "strukturbericht": "C1",
+   "lattice": "cubic",
+   "centering": "F",
+   "sites": [
+    {
+     "s": "A",
+     "w": "4a",
+     "xyz": [
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    },
+    {
+     "s": "B",
+     "w": "8c",
+     "xyz": [
+      [
+       0.25,
+       0.25,
+       0.25
+      ],
+      [
+       0.75,
+       0.75,
+       0.75
+      ]
+     ]
+    }
+   ],
+   "params": [
+    "a"
+   ],
+   "note": ""
+  },
+  {
+   "id": "perovskite",
+   "name": "Perovskite cubica (CaTiO3 ideale)",
+   "aflow_label": "AB3C_cP5_221_a_c_b",
+   "strukturbericht": "E21",
+   "lattice": "cubic",
+   "centering": "P",
+   "sites": [
+    {
+     "s": "A",
+     "w": "1a",
+     "xyz": [
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    },
+    {
+     "s": "B",
+     "w": "3c",
+     "xyz": [
+      [
+       0,
+       0.5,
+       0.5
+      ],
+      [
+       0.5,
+       0,
+       0.5
+      ],
+      [
+       0.5,
+       0.5,
+       0
+      ]
+     ]
+    },
+    {
+     "s": "C",
+     "w": "1b",
+     "xyz": [
+      [
+       0.5,
+       0.5,
+       0.5
+      ]
+     ]
+    }
+   ],
+   "params": [
+    "a"
+   ],
+   "note": ""
+  },
+  {
+   "id": "rutile",
+   "name": "Rutilo (TiO2)",
+   "aflow_label": "A2B_tP6_136_f_a",
+   "strukturbericht": "C4",
+   "lattice": "tetragonal",
+   "centering": "P",
+   "sites": [
+    {
+     "s": "A",
+     "w": "4f",
+     "xyz": [
+      [
+       "x",
+       "x",
+       0
+      ],
+      [
+       "-x",
+       "-x",
+       0
+      ],
+      [
+       "0.5+x",
+       "0.5-x",
+       0.5
+      ],
+      [
+       "0.5-x",
+       "0.5+x",
+       0.5
+      ]
+     ]
+    },
+    {
+     "s": "B",
+     "w": "2a",
+     "xyz": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0.5,
+       0.5,
+       0.5
+      ]
+     ]
+    }
+   ],
+   "params": [
+    "a",
+    "c",
+    "x"
+   ],
+   "note": ""
+  },
+  {
+   "id": "graphite",
+   "name": "Grafite (impilamento ABAB)",
+   "aflow_label": "A_hP4_194_bc",
+   "strukturbericht": "A9",
+   "lattice": "hexagonal",
+   "centering": "P",
+   "sites": [
+    {
+     "s": "A",
+     "w": "2b",
+     "xyz": [
+      [
+       0,
+       0,
+       0.25
+      ],
+      [
+       0,
+       0,
+       0.75
+      ]
+     ]
+    },
+    {
+     "s": "A",
+     "w": "2c",
+     "xyz": [
+      [
+       0.3333333333333333,
+       0.6666666666666666,
+       0.25
+      ],
+      [
+       0.6666666666666666,
+       0.3333333333333333,
+       0.75
+      ]
+     ]
+    }
+   ],
+   "params": [
+    "a",
+    "c"
+   ],
+   "note": ""
+  },
+  {
+   "id": "beta_sn",
+   "name": "Stagno bianco (beta-Sn)",
+   "aflow_label": "A_tI4_141_a",
+   "strukturbericht": "A5",
+   "lattice": "tetragonal",
+   "centering": "I",
+   "sites": [
+    {
+     "s": "A",
+     "w": "4a",
+     "xyz": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0.5,
+       0.25
+      ]
+     ]
+    }
+   ],
+   "params": [
+    "a",
+    "c"
+   ],
+   "note": ""
+  }
+ ]
+}

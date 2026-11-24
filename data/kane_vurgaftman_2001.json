@@ -1,0 +1,80 @@
+{
+ "_source": {
+  "ref": "I. Vurgaftman, J. R. Meyer, L. R. Ram-Mohan, J. Appl. Phys. 89, 5815 (2001)",
+  "where": "Tabelle riassuntive I (GaAs), III (InAs), VI (InP), VII (GaSb), IX (InSb)",
+  "units": "a in nm (300 K), Eg0 in eV (0 K), alpha in eV/K, beta in K, Delta in eV, me in m0, Ep in eV",
+  "note": "Nel testo estratto il segno meno di F appare come '2' (es. 21.94 = -1.94): segno ricostruito."
+ },
+ "materials": {
+  "GaAs": {
+   "a": 0.565325,
+   "Eg0": 1.519,
+   "Delta": 0.341,
+   "me": 0.067,
+   "g1": 6.98,
+   "g2": 2.06,
+   "g3": 2.93,
+   "Ep": 28.8,
+   "F": -1.94,
+   "alpha": 0.0005405,
+   "beta": 204.0,
+   "verified": true
+  },
+  "InAs": {
+   "a": 0.60583,
+   "Eg0": 0.417,
+   "Delta": 0.39,
+   "me": 0.026,
+   "g1": 20.0,
+   "g2": 8.5,
+   "g3": 9.2,
+   "Ep": 21.5,
+   "F": -2.9,
+   "alpha": 0.000276,
+   "beta": 93.0,
+   "verified": true
+  },
+  "InSb": {
+   "a": 0.64794,
+   "Eg0": 0.235,
+   "Delta": 0.81,
+   "me": 0.0135,
+   "g1": 34.8,
+   "g2": 15.5,
+   "g3": 16.5,
+   "Ep": 23.3,
+   "F": -0.23,
+   "alpha": 0.00032,
+   "beta": 170.0,
+   "verified": true
+  },
+  "InP": {
+   "a": 0.58697,
+   "Eg0": 1.4236,
+   "Delta": 0.108,
+   "me": 0.0795,
+   "g1": 5.08,
+   "g2": 1.6,
+   "g3": 2.1,
+   "Ep": 20.7,
+   "F": -1.31,
+   "alpha": 0.000363,
+   "beta": 162.0,
+   "verified": true
+  },
+  "GaSb": {
+   "a": 0.60959,
+   "Eg0": 0.812,
+   "Delta": 0.76,
+   "me": 0.039,
+   "g1": 13.4,
+   "g2": 4.7,
+   "g3": 6.0,
+   "Ep": 27.0,
+   "F": -1.63,
+   "alpha": 0.000417,
+   "beta": 140.0,
+   "verified": true
+  }
+ }
+}

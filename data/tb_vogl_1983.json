@@ -1,0 +1,443 @@
+{
+ "_source": {
+  "ref": "P. Vogl, H. P. Hjalmarson, J. D. Dow, J. Phys. Chem. Solids 44, 365 (1983)",
+  "where": "Tabella 1 (elementi di matrice sp3s*, eV) e Tabella 2 (lunghezze di legame d in A, energie ai punti di simmetria in eV), letti dalla scansione",
+  "convention": "a = anione (origine), c = catione in (1,1,1)a/4; V(s,s)=4Vss_sigma, V(x,x)=4/3Vpp_sigma+8/3Vpp_pi, V(x,y)=4/3(Vpp_sigma-Vpp_pi), V(sa,pc)=4/sqrt(3) Vsp_sigma(s su a, p su c)"
+ },
+ "_notes": [
+  "Le energie della Tabella 2 sono i valori di riferimento a cui il modello e' stato fittato (non necessariamente riprodotti esattamente).",
+  "Tabella 2 trascritta solo per le righe C...GaAs (le altre non lette)."
+ ],
+ "materials": {
+  "C": {
+   "onsite": {
+    "Esa": -4.545,
+    "Epa": 3.84,
+    "Esc": -4.545,
+    "Epc": 3.84,
+    "Es*a": 11.37,
+    "Es*c": 11.37
+   },
+   "hopping": {
+    "Vss": -22.725,
+    "Vxx": 3.84,
+    "Vxy": 11.67,
+    "Vsapc": 15.2206,
+    "Vscpa": 15.2206,
+    "Vs*apc": 8.2109,
+    "Vpas*c": 8.2109
+   },
+   "verified": true,
+   "table2": {
+    "d": 1.54,
+    "G1v": -27.27,
+    "G1c": 18.18,
+    "G15c": 7.68,
+    "X1v": -16.14,
+    "X3v": -16.14,
+    "X5v": -7.83,
+    "X1c": 5.48,
+    "X3c": 5.48
+   }
+  },
+  "Si": {
+   "onsite": {
+    "Esa": -4.2,
+    "Epa": 1.715,
+    "Esc": -4.2,
+    "Epc": 1.715,
+    "Es*a": 6.685,
+    "Es*c": 6.685
+   },
+   "hopping": {
+    "Vss": -8.3,
+    "Vxx": 1.715,
+    "Vxy": 4.575,
+    "Vsapc": 5.7292,
+    "Vscpa": 5.7292,
+    "Vs*apc": 5.3749,
+    "Vpas*c": 5.3749
+   },
+   "verified": true,
+   "table2": {
+    "d": 2.35,
+    "G1v": -12.5,
+    "G1c": 4.1,
+    "G15c": 3.43,
+    "X1v": -7.69,
+    "X3v": -7.69,
+    "X5v": -2.86,
+    "X1c": 1.13,
+    "X3c": 1.13
+   }
+  },
+  "Ge": {
+   "onsite": {
+    "Esa": -5.88,
+    "Epa": 1.61,
+    "Esc": -5.88,
+    "Epc": 1.61,
+    "Es*a": 6.39,
+    "Es*c": 6.39
+   },
+   "hopping": {
+    "Vss": -6.78,
+    "Vxx": 1.61,
+    "Vxy": 4.9,
+    "Vsapc": 5.4649,
+    "Vscpa": 5.4649,
+    "Vs*apc": 5.2191,
+    "Vpas*c": 5.2191
+   },
+   "verified": true,
+   "table2": {
+    "d": 2.45,
+    "G1v": -12.66,
+    "G1c": 0.9,
+    "G15c": 3.22,
+    "X1v": -8.76,
+    "X3v": -8.76,
+    "X5v": -3.29,
+    "X1c": 0.76,
+    "X3c": 0.76
+   }
+  },
+  "Sn": {
+   "onsite": {
+    "Esa": -5.67,
+    "Epa": 1.33,
+    "Esc": -5.67,
+    "Epc": 1.33,
+    "Es*a": 5.9,
+    "Es*c": 5.9
+   },
+   "hopping": {
+    "Vss": -5.67,
+    "Vxx": 1.33,
+    "Vxy": 4.08,
+    "Vsapc": 4.5116,
+    "Vscpa": 4.5116,
+    "Vs*apc": 5.8939,
+    "Vpas*c": 5.8939
+   },
+   "verified": true,
+   "table2": {
+    "d": 2.81,
+    "G1v": -11.34,
+    "G1c": 0.0,
+    "G15c": 2.66,
+    "X1v": -7.88,
+    "X3v": -7.88,
+    "X5v": -2.75,
+    "X1c": -0.42,
+    "X3c": -0.42
+   }
+  },
+  "SiC": {
+   "onsite": {
+    "Esa": -8.4537,
+    "Epa": 2.1234,
+    "Esc": -4.8463,
+    "Epc": 4.3466,
+    "Es*a": 9.6534,
+    "Es*c": 9.3166
+   },
+   "hopping": {
+    "Vss": -12.4197,
+    "Vxx": 3.038,
+    "Vxy": 5.9216,
+    "Vsapc": 9.49,
+    "Vscpa": 9.2007,
+    "Vs*apc": 8.7138,
+    "Vpas*c": 4.4051
+   },
+   "verified": true,
+   "table2": {
+    "d": 1.88,
+    "G1v": -19.2,
+    "G1c": 5.9,
+    "G15c": 6.47,
+    "X1v": -13.5,
+    "X3v": -11.2,
+    "X5v": -2.79,
+    "X1c": 2.33,
+    "X3c": 5.41
+   }
+  },
+  "AlP": {
+   "onsite": {
+    "Esa": -7.8466,
+    "Epa": 1.3169,
+    "Esc": -1.2534,
+    "Epc": 4.2831,
+    "Es*a": 8.7069,
+    "Es*c": 7.4231
+   },
+   "hopping": {
+    "Vss": -7.4535,
+    "Vxx": 2.3749,
+    "Vxy": 4.8378,
+    "Vsapc": 5.2451,
+    "Vscpa": 5.2775,
+    "Vs*apc": 5.2508,
+    "Vpas*c": 4.6388
+   },
+   "verified": true,
+   "table2": {
+    "d": 2.36,
+    "G1v": -12.7,
+    "G1c": 3.6,
+    "G15c": 5.6,
+    "X1v": -9.8,
+    "X3v": -5.4,
+    "X5v": -2.26,
+    "X1c": 2.5,
+    "X3c": 3.0
+   }
+  },
+  "AlAs": {
+   "onsite": {
+    "Esa": -7.5273,
+    "Epa": 0.9833,
+    "Esc": -1.1627,
+    "Epc": 3.5867,
+    "Es*a": 7.4833,
+    "Es*c": 6.7267
+   },
+   "hopping": {
+    "Vss": -6.6642,
+    "Vxx": 1.878,
+    "Vxy": 4.2919,
+    "Vsapc": 5.1106,
+    "Vscpa": 5.4965,
+    "Vs*apc": 4.5216,
+    "Vpas*c": 4.995
+   },
+   "verified": true,
+   "table2": {
+    "d": 2.45,
+    "G1v": -11.73,
+    "G1c": 3.04,
+    "G15c": 4.57,
+    "X1v": -9.52,
+    "X3v": -5.69,
+    "X5v": -2.2,
+    "X1c": 2.3,
+    "X3c": 2.68
+   }
+  },
+  "AlSb": {
+   "onsite": {
+    "Esa": -6.1714,
+    "Epa": 0.9807,
+    "Esc": -2.0716,
+    "Epc": 3.0163,
+    "Es*a": 6.7607,
+    "Es*c": 6.1543
+   },
+   "hopping": {
+    "Vss": -5.6448,
+    "Vxx": 1.7199,
+    "Vxy": 3.6648,
+    "Vsapc": 4.9121,
+    "Vscpa": 4.2137,
+    "Vs*apc": 4.3662,
+    "Vpas*c": 3.0739
+   },
+   "verified": true,
+   "table2": {
+    "d": 2.66,
+    "G1v": -10.13,
+    "G1c": 1.88,
+    "G15c": 4.0,
+    "X1v": -8.3,
+    "X3v": -5.03,
+    "X5v": -1.8,
+    "X1c": 1.98,
+    "X3c": 2.41
+   }
+  },
+  "GaP": {
+   "onsite": {
+    "Esa": -8.1124,
+    "Epa": 1.125,
+    "Esc": -2.1976,
+    "Epc": 4.115,
+    "Es*a": 8.515,
+    "Es*c": 7.185
+   },
+   "hopping": {
+    "Vss": -7.4709,
+    "Vxx": 2.1516,
+    "Vxy": 5.1369,
+    "Vsapc": 4.2771,
+    "Vscpa": 6.319,
+    "Vs*apc": 4.6541,
+    "Vpas*c": 5.095
+   },
+   "verified": true,
+   "table2": {
+    "d": 2.36,
+    "G1v": -13.19,
+    "G1c": 2.88,
+    "G15c": 5.24,
+    "X1v": -9.46,
+    "X3v": -7.07,
+    "X5v": -2.73,
+    "X1c": 2.35,
+    "X3c": 2.9
+   }
+  },
+  "GaAs": {
+   "onsite": {
+    "Esa": -8.3431,
+    "Epa": 1.0414,
+    "Esc": -2.6569,
+    "Epc": 3.6686,
+    "Es*a": 8.5914,
+    "Es*c": 6.7386
+   },
+   "hopping": {
+    "Vss": -6.4513,
+    "Vxx": 1.9546,
+    "Vxy": 5.0779,
+    "Vsapc": 4.48,
+    "Vscpa": 5.7839,
+    "Vs*apc": 4.8422,
+    "Vpas*c": 4.8077
+   },
+   "verified": true,
+   "table2": {
+    "d": 2.45,
+    "G1v": -12.55,
+    "G1c": 1.55,
+    "G15c": 4.71,
+    "X1v": -9.83,
+    "X3v": -6.88,
+    "X5v": -2.89,
+    "X1c": 2.03,
+    "X3c": 2.38
+   }
+  },
+  "GaSb": {
+   "onsite": {
+    "Esa": -7.3207,
+    "Epa": 0.8554,
+    "Esc": -3.8993,
+    "Epc": 2.9146,
+    "Es*a": 6.6354,
+    "Es*c": 5.9846
+   },
+   "hopping": {
+    "Vss": -6.1567,
+    "Vxx": 1.5789,
+    "Vxy": 4.1285,
+    "Vsapc": 4.9601,
+    "Vscpa": 4.6675,
+    "Vs*apc": 4.9895,
+    "Vpas*c": 4.218
+   },
+   "verified": true
+  },
+  "InP": {
+   "onsite": {
+    "Esa": -8.5274,
+    "Epa": 0.8735,
+    "Esc": -1.4826,
+    "Epc": 4.0465,
+    "Es*a": 8.2635,
+    "Es*c": 7.0665
+   },
+   "hopping": {
+    "Vss": -5.3614,
+    "Vxx": 1.8801,
+    "Vxy": 4.2324,
+    "Vsapc": 2.2265,
+    "Vscpa": 5.5825,
+    "Vs*apc": 3.4623,
+    "Vpas*c": 4.4814
+   },
+   "verified": true
+  },
+  "InAs": {
+   "onsite": {
+    "Esa": -9.5381,
+    "Epa": 0.9099,
+    "Esc": -2.7219,
+    "Epc": 3.7201,
+    "Es*a": 7.4099,
+    "Es*c": 6.7401
+   },
+   "hopping": {
+    "Vss": -5.6052,
+    "Vxx": 1.8398,
+    "Vxy": 4.4693,
+    "Vsapc": 3.0354,
+    "Vscpa": 5.4389,
+    "Vs*apc": 3.3744,
+    "Vpas*c": 3.9097
+   },
+   "verified": true
+  },
+  "InSb": {
+   "onsite": {
+    "Esa": -8.0157,
+    "Epa": 0.6738,
+    "Esc": -3.4643,
+    "Epc": 2.9162,
+    "Es*a": 6.453,
+    "Es*c": 5.9362
+   },
+   "hopping": {
+    "Vss": -5.5193,
+    "Vxx": 1.4018,
+    "Vxy": 3.8761,
+    "Vsapc": 3.788,
+    "Vscpa": 4.59,
+    "Vs*apc": 3.5666,
+    "Vpas*c": 3.4048
+   },
+   "verified": true
+  },
+  "ZnSe": {
+   "onsite": {
+    "Esa": -11.8383,
+    "Epa": 1.5072,
+    "Esc": 0.0183,
+    "Epc": 5.9928,
+    "Es*a": 7.5872,
+    "Es*c": 8.9928
+   },
+   "hopping": {
+    "Vss": -6.2163,
+    "Vxx": 3.0054,
+    "Vxy": 5.9942,
+    "Vsapc": 3.498,
+    "Vscpa": 6.3191,
+    "Vs*apc": 2.5891,
+    "Vpas*c": 3.9533
+   },
+   "verified": true
+  },
+  "ZnTe": {
+   "onsite": {
+    "Esa": -9.815,
+    "Epa": 1.4834,
+    "Esc": 0.935,
+    "Epc": 5.2666,
+    "Es*a": 7.0834,
+    "Es*c": 8.2666
+   },
+   "hopping": {
+    "Vss": -6.5765,
+    "Vxx": 2.7951,
+    "Vxy": 5.467,
+    "Vsapc": 5.9827,
+    "Vscpa": 5.8199,
+    "Vs*apc": 1.3196,
+    "Vpas*c": 0.0
+   },
+   "verified": true
+  }
+ }
+}
