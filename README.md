@@ -37,18 +37,33 @@ I launcher usano `.venv` se esiste e, se manca qualcosa, installano i requisiti.
 
 ## Flusso d'uso
 
-1. **Cristallo.** Ci sono quattro ingressi: *Preset*, *Manuale* (reticolo di Bravais, parametri e base), *Gruppo spaziale* (numero o simbolo H-M più le posizioni di Wyckoff) e *CIF* (per esempio dal [Crystallography Open Database](https://www.crystallography.net)).
-   - L'app verifica la simmetria con spglib, standardizza la cella primitiva e costruisce il percorso nella zona di Brillouin con seekpath (convenzione HPKOT). La trasformazione applicata alla cella viene mostrata nella scheda.
-   - La scheda descrittiva riporta gruppo spaziale, gruppo puntuale, inversione, cella convenzionale e primitiva, elettroni di valenza, il confronto col database e i solutori applicabili.
-   - Nella stessa schermata ci sono i parametri elettronici, precompilati dove esistono dati verificati.
-2. **Bande.** Sono attivi solo i solutori applicabili; il più accurato è il predefinito. Il percorso è quello di seekpath, con le etichette dei punti. Si può controllare la convergenza in E_cut, sovrapporre un secondo solutore ed esportare in PNG, SVG o CSV.
-3. **k·p.** Si sceglie k0 cliccando sulla zona di Brillouin o sul grafico delle bande, e poi un blocco di bande.
-   - Una banda non degenere dà il tensore di massa al 2° ordine (slide p. 48). Più bande danno la partizione di Löwdin, con o senza bande remote.
-   - Il grafico confronta k·p e bande complete ed evidenzia dove l'errore supera la soglia.
-   - Per diamante e zincoblenda, E_G ed E_P calcolati in Γ si possono copiare nei parametri del Kane.
-4. **Masse e DOS** (solo diamante e zincoblenda): i modelli delle slide (formule di p. 41, Kane 8×8, 8×8 con bande remote), con cursore (E, v_g, massa di curvatura e massa di velocità), massa in funzione della gap, superfici isoenergetiche e densità degli stati.
+La barra in alto mostra i quattro passi: ✓ = fatto, 🔒 = bloccato (il motivo compare passando il mouse). In ogni passo un riquadro azzurro spiega cosa fare.
 
-Si può salvare e ricaricare l'intera configurazione in JSON e passare dal tema chiaro a quello scuro.
+1. **Cristallo.** Si fissa solo la geometria. Ci sono quattro ingressi:
+   - *Materiale dal database*;
+   - *Reticolo + base*: tutti gli atomi della cella convenzionale; la centratura F, I o C aggiunge da sola le copie traslate;
+   - *Gruppo spaziale + Wyckoff*: solo gli atomi non equivalenti; le operazioni di simmetria (gemmi) generano gli altri;
+   - *CIF*, per esempio dal [Crystallography Open Database](https://www.crystallography.net).
+
+   Ciascun costruttore ha un esempio da caricare (NaCl per il reticolo, rutilo per il gruppo spaziale) e riporta quanti atomi ha generato. La base si modifica con pulsanti espliciti: aggiungi, aggiorna la riga selezionata, elimina (anche con Canc), svuota. Sono accettate le frazioni (1/4).
+
+   L'app verifica la simmetria con spglib, standardizza la cella primitiva e costruisce il percorso nella zona di Brillouin con seekpath (convenzione HPKOT). La scheda del materiale è a riquadri: simmetria, cella, atomi, elettroni di valenza, confronto col database e modelli applicabili con il loro livello. I dettagli tecnici sono richiudibili.
+2. **Bande.** La legenda dei livelli A/B/C è sempre visibile. I modelli sono elencati con una descrizione; quelli non applicabili sono disattivati e ne viene spiegato il motivo. I parametri compaiono solo per il modello scelto (form factor, empty-core, Vogl, Harrison + NIST, V0, E_cut).
+   - I riquadri sopra il grafico riportano gap, tipo di gap, posizione di cima e fondo, modello e confronto.
+   - Il confronto sovrappone un secondo modello (tratteggio), ognuno riferito alla propria cima della valenza.
+   - Le bande si esportano in PNG, SVG o CSV.
+3. **k·p.** k0 si sceglie con i pulsanti dei punti ad alta simmetria, con un clic nella zona di Brillouin o con un clic sul grafico delle bande del passo 2. Poi «Cosa vuoi calcolare?» offre due strade:
+   - *massa di una banda* non degenere: tensore di massa al 2° ordine (slide p. 48), con le masse principali e le bande che pesano di più;
+   - *gruppo di bande*: partizione di Löwdin, con o senza bande remote. Ci sono tre scelte rapide: cima della valenza, valenza + conduzione come il Kane, oppure bande scelte a mano.
+
+   Il grafico confronta k·p e bande complete; la zona rossa indica dove l'errore supera la soglia. Per diamante e zincoblenda c'è il riquadro «Parametri di Kane dal pseudopotenziale»: il pulsante «Usa questi valori al passo 4» li trasferisce e apre il passo 4.
+4. **Masse e DOS** (solo diamante e zincoblenda). I parametri di Kane stanno a sinistra, con la fonte in uso (Vurgaftman / dal pseudopotenziale / a mano), «Applica» e «Ripristina». I modelli delle slide sono tre: formule di p. 41, Kane 8×8 e 8×8 con bande remote. Si possono visualizzare:
+   - cursore con tabella di E, v_g, massa di curvatura e massa di velocità;
+   - massa in funzione della gap;
+   - superfici isoenergetiche;
+   - densità degli stati.
+
+Si può salvare e ricaricare l'intera configurazione in JSON. Il tema chiaro o scuro vale anche per i grafici.
 
 ## Solutori e livelli di affidabilità
 
@@ -86,9 +101,9 @@ Software usato: spglib (A. Togo et al.), seekpath (Y. Hinuma et al., Comput. Mat
 
 | File | Contenuto |
 |---|---|
-| `kp_app.py` | interfaccia a passi |
-| `kp_step4.py` | passo 4 (modelli delle slide) |
-| `ui_widgets.py` | componenti dell'interfaccia |
+| `kp_app.py` | finestra: barra dei passi, tema, file, parametri di Kane |
+| `kp_step1.py` … `kp_step4.py` | i quattro passi (cristallo, bande, k·p, modelli delle slide) |
+| `ui_widgets.py` | componenti dell'interfaccia e tema dei grafici |
 | `crystal.py` | cristallo, simmetria, zona di Brillouin, database, scheda |
 | `epm.py` | onde piane e pseudopotenziali |
 | `kp_general.py` | k·p generale e partizione di Löwdin |

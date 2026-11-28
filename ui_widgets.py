@@ -1,5 +1,6 @@
 """
 ui_widgets.py - Componenti Tkinter riutilizzabili per k.p Explorer:
+tema chiaro/scuro (widget e grafici), riquadri, banner, editor di tabelle,
 tooltip, slider con campo numerico, sezioni richiudibili, pannello scorrevole,
 esecuzione di calcoli in un thread separato.
 """
@@ -35,6 +36,306 @@ def band_color(i, n_valence):
     if i < n_valence:
         return VALENCE_COLORS[(n_valence - 1 - i) % len(VALENCE_COLORS)]
     return CONDUCTION_COLORS[(i - n_valence) % len(CONDUCTION_COLORS)]
+
+
+# ---------------------------------------------------------------------------
+# Tema: palette per i widget Tk e stile unico per tutti i grafici matplotlib
+# ---------------------------------------------------------------------------
+PALETTES = {
+    "light": dict(window="#fafafa", card="#ffffff", border="#dfe3e8", fg="#1f2328", muted="#6b7280",
+                  grid="#e3e7ec", accent="#2563eb", accent_bg="#e8f0fe", warn_bg="#fff6e0", warn_fg="#8a5a00",
+                  path="#d1495b", bz_face="#a9c8f5", bz_edge="#4f6f9f", point="#d1495b", star="#f5b301"),
+    "dark": dict(window="#1c1c1c", card="#262626", border="#3a3a3a", fg="#e6e6e6", muted="#a0a7b1",
+                 grid="#3b4047", accent="#6ea8fe", accent_bg="#1f2a3d", warn_bg="#3a2f17", warn_fg="#f2c46b",
+                 path="#ff7b89", bz_face="#4d77b8", bz_edge="#9dbdf2", point="#ff7b89", star="#ffd24a"),
+}
+PAL = dict(PALETTES["light"])
+LEVEL_CHIP = {"A": "#2e7d32", "B": "#b26a00", "C": "#5f6b7a", "-": "#b42318"}
+LEVEL_TEXT = {"A": "Quantitativo: parametri sperimentali pubblicati",
+              "B": "Qualitativo: modello generico per atomo",
+              "C": "Didattico: elettrone libero o quasi libero",
+              "-": "Non applicabile a questo cristallo"}
+_THEMED = []        # (widget, ruolo) da ricolorare al cambio di tema
+_TOOLBARS = []      # barre di matplotlib: le icone si ricolorano con lo sfondo
+
+
+def mpl_style(theme):
+    """Stile unico dei grafici, coerente col tema (tutti i colori dal rcParams)."""
+    import matplotlib as mpl
+    p = PALETTES[theme]
+    mpl.rcParams.update({
+        "figure.facecolor": p["window"], "savefig.facecolor": p["window"],
+        "axes.facecolor": p["window"], "axes.edgecolor": p["muted"], "axes.labelcolor": p["fg"],
+        "axes.titlecolor": p["fg"], "text.color": p["fg"], "xtick.color": p["muted"], "ytick.color": p["muted"],
+        "xtick.labelcolor": p["fg"], "ytick.labelcolor": p["fg"], "grid.color": p["grid"],
+        "legend.facecolor": p["card"], "legend.edgecolor": p["border"], "legend.labelcolor": p["fg"],
+        "legend.framealpha": 0.95, "axes.spines.top": False, "axes.spines.right": False,
+        "font.size": 10, "axes.titlesize": 11, "axes.labelsize": 10, "axes.titlepad": 8,
+        "lines.linewidth": 1.8, "axes.grid": False,
+    })
+
+
+def set_theme(theme):
+    PAL.clear()
+    PAL.update(PALETTES[theme])
+    mpl_style(theme)
+    for w, role in list(_THEMED):
+        try:
+            _apply_role(w, role)
+        except tk.TclError:          # widget distrutto
+            _THEMED.remove((w, role))
+    for tb in _TOOLBARS:
+        _theme_toolbar(tb)
+
+
+def make_toolbar(canvas, parent):
+    """Barra di navigazione di matplotlib con colori e icone coerenti col tema."""
+    from matplotlib.backends.backend_tkagg import NavigationToolbar2Tk
+    tb = NavigationToolbar2Tk(canvas, parent)
+    tb.update()
+    _TOOLBARS.append(tb)
+    _theme_toolbar(tb)
+    return tb
+
+
+def _theme_toolbar(tb):
+    p = PAL
+    try:
+        tb.configure(background=p["window"])
+        for w in tb.winfo_children():
+            for opts in (dict(background=p["window"], foreground=p["fg"], activebackground=p["card"],
+                              activeforeground=p["fg"], highlightbackground=p["window"]),
+                         dict(background=p["window"])):
+                try:
+                    w.configure(**opts)
+                    break
+                except tk.TclError:
+                    continue
+        for b in getattr(tb, "_buttons", {}).values():   # API interna: matplotlib sceglie l'icona chiara o scura
+            tb._set_image_for_button(b)
+    except Exception:
+        pass
+
+
+def _apply_role(w, role):
+    p = PAL
+    if role == "card":
+        w.configure(bg=p["card"], highlightbackground=p["border"], highlightcolor=p["border"])
+    elif role == "card_label":
+        w.configure(bg=p["card"], fg=p["muted"])
+    elif role == "card_value":
+        w.configure(bg=p["card"], fg=p["fg"])
+    elif role == "banner":
+        w.configure(bg=p["accent_bg"])
+    elif role == "banner_text":
+        w.configure(bg=p["accent_bg"], fg=p["fg"])
+    elif role == "warn":
+        w.configure(bg=p["warn_bg"])
+    elif role == "warn_text":
+        w.configure(bg=p["warn_bg"], fg=p["warn_fg"])
+    elif role == "text":
+        w.configure(bg=p["window"], fg=p["fg"])
+    elif role == "muted":
+        w.configure(bg=p["window"], fg=p["muted"])
+    elif role == "card_plain":
+        w.configure(bg=p["card"])
+    elif role == "listbox":
+        w.configure(bg=p["card"], fg=p["fg"], selectbackground=p["accent"], highlightbackground=p["border"])
+
+
+def themed(w, role):
+    _THEMED.append((w, role))
+    _apply_role(w, role)
+    return w
+
+
+def fresh(fig):
+    """Svuota la figura e ne riallinea lo sfondo al tema (gli assi nuovi prendono lo stile dal rcParams)."""
+    fig.clear()
+    fig.set_facecolor(PAL["window"])
+    return fig
+
+
+def chip(parent, text, color, tooltip=None):
+    """Etichetta colorata (livello di affidabilita', stato del database)."""
+    lab = tk.Label(parent, text=text, bg=color, fg="white", padx=7, pady=1, font=("TkDefaultFont", 9, "bold"))
+    lab.tooltip = ToolTip(lab, tooltip or "")
+    return lab
+
+
+def level_chip(parent, level, prefix=""):
+    return chip(parent, f"{prefix}{level}", LEVEL_CHIP.get(level, LEVEL_CHIP["C"]), LEVEL_TEXT.get(level))
+
+
+class Card(tk.Frame):
+    """Riquadro con bordo sottile (sfondo leggermente diverso dalla finestra)."""
+
+    def __init__(self, master, padding=10, **kw):
+        super().__init__(master, highlightthickness=1, bd=0, padx=padding, pady=padding, **kw)
+        themed(self, "card")
+
+    def label(self, text, role="card_value", font=None, **grid):
+        lab = tk.Label(self, text=text, anchor="w", justify="left", font=font or ("TkDefaultFont", 10))
+        themed(lab, role)
+        return lab
+
+
+class Tile(tk.Frame):
+    """Riquadro 'etichetta piccola / valore grande / nota'."""
+
+    def __init__(self, master, label, value="—", hint="", width=None, tooltip=None, size=13):
+        super().__init__(master, highlightthickness=1, bd=0, padx=10, pady=7)
+        themed(self, "card")
+        self.l = themed(tk.Label(self, text=label, anchor="w", font=("TkDefaultFont", 9)), "card_label")
+        self.v = themed(tk.Label(self, text=value, anchor="w", justify="left", font=("TkDefaultFont", size, "bold"),
+                                 wraplength=width or 220), "card_value")
+        self.h = themed(tk.Label(self, text=hint, anchor="w", justify="left", font=("TkDefaultFont", 9),
+                                 wraplength=width or 200), "card_label")
+        self.l.pack(fill="x")
+        self.v.pack(fill="x")
+        if hint:
+            self.h.pack(fill="x")
+        if tooltip:
+            for w in (self, self.l, self.v):
+                ToolTip(w, tooltip)
+
+    def set(self, value, hint=None):
+        self.v.configure(text=value)
+        if hint is not None:
+            self.h.configure(text=hint)
+            if hint and not self.h.winfo_ismapped():
+                self.h.pack(fill="x")
+            elif not hint and self.h.winfo_ismapped():
+                self.h.pack_forget()
+
+
+class Banner(tk.Frame):
+    """Striscia di guida in cima a un passo: cosa si fa qui e cosa fare dopo."""
+
+    def __init__(self, master, text="", kind="banner"):
+        super().__init__(master, padx=10, pady=6)
+        self.kind = kind
+        themed(self, kind)
+        self.icon = themed(tk.Label(self, text="ⓘ" if kind == "banner" else "⚠", font=("TkDefaultFont", 13)),
+                           kind + "_text")
+        self.icon.pack(side="left", padx=(0, 8))
+        self.txt = themed(tk.Label(self, text=text, anchor="w", justify="left", font=("TkDefaultFont", 10),
+                                   wraplength=900), kind + "_text")
+        self.txt.pack(side="left", fill="x", expand=True)
+        close = themed(tk.Label(self, text="✕", cursor="hand2", font=("TkDefaultFont", 10)), kind + "_text")
+        close.pack(side="right")
+        close.bind("<Button-1>", lambda e: self.pack_forget())
+
+    def set(self, text):
+        self.txt.configure(text=text)
+
+
+class RowEditor(ttk.Frame):
+    """Tabella modificabile con comandi espliciti: seleziona una riga per caricarla nei campi,
+    'Aggiungi' / 'Aggiorna riga' / 'Elimina' / 'Svuota'; tasto Canc per eliminare."""
+
+    def __init__(self, master, columns, widths, defaults, height=5, on_change=None, validators=None,
+                 fixed_rows=False, on_error=None):
+        super().__init__(master)
+        self.columns = columns
+        self.on_change = on_change
+        self.validators = validators or {}
+        self.fixed_rows = fixed_rows
+        self.on_error = on_error
+        self.tree = ttk.Treeview(self, columns=[c for c, _ in columns], show="headings", height=height,
+                                 selectmode="extended")
+        for (c, title), w in zip(columns, widths):
+            self.tree.heading(c, text=title)
+            self.tree.column(c, width=w, anchor="center")
+        self.tree.pack(fill="x")
+        row = ttk.Frame(self)
+        row.pack(fill="x", pady=(4, 0))
+        self.vars = []
+        for (c, title), w, d in zip(columns, widths, defaults):
+            v = tk.StringVar(value=d)
+            e = ttk.Entry(row, textvariable=v, width=max(4, w // 12), justify="center")
+            e.pack(side="left", padx=1, fill="x", expand=True)
+            e.bind("<Return>", lambda ev: self.update_row() if self.fixed_rows else self.add())
+            if fixed_rows and not self.vars:
+                e.state(["readonly"])          # l'elemento di una riga fissa non si cambia
+            self.vars.append(v)
+        btns = ttk.Frame(self)
+        btns.pack(fill="x", pady=(4, 0))
+        if not fixed_rows:
+            tip(ttk.Button(btns, text="＋ Aggiungi", command=self.add),
+                "Aggiunge una riga con i valori dei campi (anche con Invio).").pack(side="left")
+        self.b_upd = tip(ttk.Button(btns, text="✎ Aggiorna riga", command=self.update_row),
+                         "Sostituisce la riga selezionata con i valori dei campi.")
+        self.b_upd.pack(side="left", padx=3)
+        if not fixed_rows:
+            tip(ttk.Button(btns, text="🗑 Elimina", command=self.delete),
+                "Elimina le righe selezionate (anche con il tasto Canc).").pack(side="left")
+            tip(ttk.Button(btns, text="Svuota", command=self.clear), "Elimina tutte le righe.").pack(side="right")
+        self.tree.bind("<<TreeviewSelect>>", self._load_selected)
+        if not fixed_rows:
+            self.tree.bind("<Delete>", lambda e: self.delete())
+            self.tree.bind("<BackSpace>", lambda e: self.delete())
+
+    def _values(self):
+        vals = [v.get().strip() for v in self.vars]
+        for i, f in self.validators.items():
+            vals[i] = f(vals[i])           # solleva ValueError con messaggio chiaro
+        return vals
+
+    def _safe_values(self):
+        try:
+            return self._values()
+        except ValueError as e:
+            if self.on_error:
+                self.on_error(str(e))
+            else:
+                from tkinter import messagebox
+                messagebox.showwarning("Valore non valido", str(e))
+            return None
+
+    def _changed(self):
+        if self.on_change:
+            self.on_change()
+
+    def add(self):
+        vals = self._safe_values()
+        if vals is not None:
+            self.tree.insert("", "end", values=vals)
+            self._changed()
+
+    def update_row(self):
+        sel = self.tree.selection()
+        if not sel:
+            if self.on_error:
+                self.on_error("Seleziona prima la riga da aggiornare.")
+            return
+        vals = self._safe_values()
+        if vals is not None:
+            self.tree.item(sel[0], values=vals)
+            self._changed()
+
+    def delete(self):
+        for i in self.tree.selection():
+            self.tree.delete(i)
+        self._changed()
+
+    def clear(self):
+        self.tree.delete(*self.tree.get_children())
+        self._changed()
+
+    def _load_selected(self, _=None):
+        sel = self.tree.selection()
+        if sel:
+            for v, x in zip(self.vars, self.tree.item(sel[0], "values")):
+                v.set(x)
+
+    def rows(self):
+        return [list(self.tree.item(i, "values")) for i in self.tree.get_children()]
+
+    def set_rows(self, rows):
+        self.tree.delete(*self.tree.get_children())
+        for r in rows:
+            self.tree.insert("", "end", values=list(r))
 
 
 # ---------------------------------------------------------------------------

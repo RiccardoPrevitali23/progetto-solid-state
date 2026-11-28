@@ -1,8 +1,7 @@
 """
-kp_step4.py - Passo 4 "Masse e DOS": le funzioni della prima versione dell'app
-(modelli delle slide, Kane 8x8, 8x8 + bande remote; cursore; massa vs gap;
-superfici isoenergetiche e DOS), ora alimentate dai parametri del passo 1.
-Valido solo per diamante/zincoblenda vicino a Gamma.
+kp_step4.py - Passo 4 "Masse e DOS": i modelli delle slide (formule di p. 41,
+Kane 8x8, 8x8 + bande remote) con cursore, massa vs gap, superfici
+isoenergetiche e densita' degli stati. Valido per diamante/zincoblenda vicino a Gamma.
 """
 
 from __future__ import annotations
@@ -15,15 +14,15 @@ import matplotlib.cm as cm
 import matplotlib.colors as mcolors
 from matplotlib.figure import Figure
 from matplotlib.lines import Line2D
-from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
+from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 
 import kp_core as K
-from ui_widgets import (BAND_COLORS, MODEL_LABEL, MODEL_STYLE, Section, SliderEntry, tip)
+from ui_widgets import (BAND_COLORS, MODEL_LABEL, MODEL_STYLE, PAL, Banner, Section, SliderEntry, Tile, fresh, make_toolbar, tip)
 
 
 class Step4:
-    """Contesto: dict(name, Eg0, Delta, Ep, a_nm, alpha, beta, remote) dove remote e'
-    il dict dei parametri di Luttinger/F/me (o None se non disponibili)."""
+    """Contesto: dict(name, Eg0, Delta, Ep, a_nm, alpha, beta, remote, source, remote_source);
+    remote = parametri di Luttinger/F/me di riferimento, oppure None."""
 
     def __init__(self, app):
         self.app = app
@@ -36,121 +35,177 @@ class Step4:
 
     # ------------------------------------------------------------ pannello
     def build_side(self, parent):
-        s = Section(parent, "Condizioni", tooltip="Temperatura e intervallo di k del grafico.")
+        s = Section(parent, "Che cosa mostrare", tooltip="Quali modelli k·p disegnare (stile di linea fisso per modello).")
+        s.pack(fill="x")
+        self.show = {}
+        for m, default, t in (("slide", True, "Le formule della slide 05d p. 41: perturbazioni al 2° ordine, bande paraboliche."),
+                              ("kane", False, "Stessa fisica, ma la matrice 8×8 è diagonalizzata esattamente: "
+                                              "si vede la non-parabolicità."),
+                              ("remote", True, "Aggiunge le bande lontane (parametri di Luttinger γ1, γ2, γ3 e F): "
+                                               "corregge la heavy hole e introduce l'anisotropia.")):
+            v = tk.BooleanVar(value=default)
+            f = ttk.Frame(s.body)
+            f.pack(fill="x", pady=1)
+            ttk.Checkbutton(f, text=f"{MODEL_LABEL[m]}   {'- - -' if MODEL_STYLE[m] == '--' else ('· · ·' if MODEL_STYLE[m] == ':' else '———')}",
+                            variable=v, command=self.redraw_soon).pack(anchor="w")
+            ttk.Label(f, text=t, style="Hint.TLabel", wraplength=280, justify="left").pack(anchor="w", padx=(26, 0))
+            self.show[m] = v
+        self.renorm = tk.BooleanVar(value=True)
+        tip(ttk.Checkbutton(s.body, text="Rinormalizza E_P (evita soluzioni spurie)", variable=self.renorm,
+                            command=self.redraw_soon),
+            "Foreman (1997): impone 1+2F = 0 e ricalcola E_P per mantenere la massa sperimentale "
+            "dell'elettrone; elimina le soluzioni spurie a k grandi.").pack(anchor="w", pady=(6, 0))
+
+        s = Section(parent, "Grafico", tooltip="Temperatura e intervallo di k.")
         s.pack(fill="x")
         self.s_T = SliderEntry(s.body, "Temperatura [K]", 0, 400, 0, "{:.0f}", self.redraw_soon,
                                "La gap segue la legge di Varshni Eg(T) = Eg0 − αT²/(T+β). "
                                "Disponibile solo se α e β sono noti.")
         self.s_T.pack(fill="x", pady=2)
-        self.s_k = SliderEntry(s.body, "k max [2π/a]", 0.02, 0.30, 0.10, "{:.3f}", self.redraw_soon,
-                               "Estensione del grafico da Γ, in unità di 2π/a.")
+        self.s_k = SliderEntry(s.body, "k massimo [2π/a]", 0.02, 0.30, 0.10, "{:.3f}", self.redraw_soon,
+                               "Fino a che distanza da Γ disegnare, in unità di 2π/a.")
         self.s_k.pack(fill="x", pady=2)
         row = ttk.Frame(s.body)
         row.pack(fill="x", pady=2)
-        ttk.Label(row, text="Sinistra").grid(row=0, column=0, sticky="w")
-        ttk.Label(row, text="Destra").grid(row=0, column=1, sticky="w")
+        ttk.Label(row, text="Ramo sinistro").grid(row=0, column=0, sticky="w")
+        ttk.Label(row, text="Ramo destro").grid(row=0, column=1, sticky="w")
         self.dirL, self.dirR = tk.StringVar(value="[111]"), tk.StringVar(value="[100]")
         for c, v in ((0, self.dirL), (1, self.dirR)):
             w = ttk.Combobox(row, textvariable=v, state="readonly", width=8, values=list(K.DIRECTIONS))
-            w.grid(row=1, column=c, padx=(0, 6))
+            w.grid(row=1, column=c, padx=(0, 8))
             w.bind("<<ComboboxSelected>>", lambda e: self.redraw_soon())
-            tip(w, "Direzione cristallografica del ramo del grafico. Le masse in tabella sono lungo la direzione di destra.")
+            tip(w, "Direzione cristallografica. Le masse in tabella sono lungo il ramo destro.")
 
-        s = Section(parent, "Modelli delle slide", tooltip="Quali modelli k·p mostrare (stile di linea fisso per modello).")
-        s.pack(fill="x")
-        self.show = {}
-        for m, default, t in (("slide", True, "Formule della slide 05d p. 41: perturbazioni al 2° ordine, bande paraboliche."),
-                              ("kane", False, "Stessa fisica, matrice 8×8 diagonalizzata esattamente: mostra la non-parabolicità."),
-                              ("remote", True, "Aggiunge le bande lontane con i parametri di Luttinger γ1, γ2, γ3 e F.")):
-            v = tk.BooleanVar(value=default)
-            tip(ttk.Checkbutton(s.body, text=MODEL_LABEL[m], variable=v, command=self.redraw_soon), t).pack(anchor="w")
-            self.show[m] = v
-        self.renorm = tk.BooleanVar(value=True)
-        tip(ttk.Checkbutton(s.body, text="Rinormalizza E_P (no soluzioni spurie)", variable=self.renorm,
-                            command=self.redraw_soon),
-            "Foreman (1997): impone 1+2F = 0 e ricalcola E_P per mantenere la massa sperimentale "
-            "dell'elettrone; elimina le soluzioni spurie a k grandi.").pack(anchor="w", pady=(4, 0))
-        self.remote_lbl = ttk.Label(s.body, justify="left", style="Muted.TLabel")
-        self.remote_lbl.pack(anchor="w", pady=(6, 0))
-
-        s = Section(parent, "Superfici e DOS", tooltip="Scheda 'Superfici isoenergetiche e DOS'.")
+        s = Section(parent, "Superfici e DOS", opened=False, tooltip="Impostazioni della scheda 'Superfici e DOS'.")
         s.pack(fill="x")
         row = ttk.Frame(s.body)
         row.pack(fill="x")
         ttk.Label(row, text="Banda").pack(side="left")
         self.iso_band = tk.StringVar(value="hh")
-        cb = ttk.Combobox(row, textvariable=self.iso_band, state="readonly", width=8, values=["hh", "lh", "so", "e"])
+        cb = ttk.Combobox(row, textvariable=self.iso_band, state="readonly", width=16,
+                          values=["hh", "lh", "so", "e"])
         cb.pack(side="left", padx=6)
         cb.bind("<<ComboboxSelected>>", lambda e: self.update_iso())
-        tip(cb, "hh = heavy hole, lh = light hole, so = split-off, e = conduzione.")
+        tip(cb, "hh = lacune pesanti, lh = lacune leggere, so = split-off, e = conduzione.")
         self.s_eps = SliderEntry(s.body, "Energia dal bordo [meV]", 1, 300, 30, "{:.0f}",
                                  lambda: self.update_iso(), "Energia della superficie, misurata dal bordo della banda.")
         self.s_eps.pack(fill="x", pady=2)
 
     # ------------------------------------------------------------ area grafici
     def build_main(self, parent):
-        self.msg = ttk.Label(parent, style="Warn.TLabel", wraplength=900, justify="left")
+        self.banner = Banner(parent, "Qui ci sono i modelli delle slide (05d pp. 33–48). "
+                                     "Clicca o trascina sul grafico per leggere energie e masse in un punto.")
+        self.banner.pack(fill="x", pady=(0, 6))
+        self.placeholder = ttk.Frame(parent)
+        self.ph_lbl = ttk.Label(self.placeholder, style="Big.TLabel", wraplength=700, justify="center")
+        self.ph_lbl.pack(pady=(80, 12))
+        self.ph_btn = ttk.Button(self.placeholder, text="Prendi E_G ed E_P dal pseudopotenziale",
+                                 style="Accent.TButton", command=lambda: self.app.kane_from_epm(go=True))
+        self.ph_btn.pack()
         nb = ttk.Notebook(parent)
-        nb.pack(fill="both", expand=True)
         self.nb = nb
         t1 = ttk.Frame(nb)
-        nb.add(t1, text="Bande, cursore e masse")
-        self.fig = Figure(figsize=(8, 4.6), dpi=100)
-        self.ax = self.fig.add_subplot(111)
+        nb.add(t1, text="  Bande e masse  ")
         bottom = ttk.Frame(t1)
         bottom.pack(side="bottom", fill="x")
+        self.fig = Figure(figsize=(8, 4.2), dpi=100)
         self.canvas = FigureCanvasTkAgg(self.fig, master=t1)
-        NavigationToolbar2Tk(self.canvas, t1).update()
+        make_toolbar(self.canvas, t1)
         self.canvas.get_tk_widget().pack(fill="both", expand=True)
-        self.cursor_lbl = ttk.Label(bottom, anchor="w", padding=(6, 4), justify="left", font="TkFixedFont")
-        self.cursor_lbl.pack(fill="x")
+        tables = ttk.Frame(bottom)
+        tables.pack(fill="x", pady=(4, 0))
+        left = ttk.Frame(tables)
+        left.pack(side="left", fill="both", expand=True, padx=(0, 6))
+        self.cur_title = ttk.Label(left, style="H3.TLabel")
+        self.cur_title.pack(anchor="w")
+        cols = ("banda", "E", "vg", "mc", "mv")
+        self.cur_table = ttk.Treeview(left, columns=cols, show="headings", height=4)
+        for c, t, w in (("banda", "Banda", 110), ("E", "E [eV]", 80), ("vg", "v_g [m/s]", 90),
+                        ("mc", "m curvatura [m0]", 115), ("mv", "m velocità [m0]", 110)):
+            self.cur_table.heading(c, text=t)
+            self.cur_table.column(c, width=w, anchor="center")
+        self.cur_table.pack(fill="x")
+        tip(self.cur_table, "Nel punto del cursore. Massa di curvatura ħ²/(d²E/dk²) (definizione delle dispense) e "
+                            "massa di velocità ħk/v_g (quella del trasporto). Con le formule delle slide coincidono; "
+                            "nell'8×8 crescono con k (non-parabolicità).")
+        right = ttk.Frame(tables)
+        right.pack(side="left", fill="both", expand=True)
+        self.mass_title = ttk.Label(right, style="H3.TLabel")
+        self.mass_title.pack(anchor="w")
         cols = ("banda", "slide", "kane", "remote", "exp")
-        self.table = ttk.Treeview(bottom, columns=cols, show="headings", height=4)
-        heads = {"banda": "Banda", "slide": "Slide (2° ord.)", "kane": "Kane 8×8",
-                 "remote": "8×8 + remote", "exp": "Letteratura (0 K)"}
-        for c in cols:
-            self.table.heading(c, text=heads[c])
-            self.table.column(c, width=150 if c == "banda" else 120, anchor="center")
-        self.table.pack(fill="x", padx=6, pady=(0, 6))
-        self.info = ttk.Label(bottom, anchor="w", padding=(6, 2), wraplength=950, style="Muted.TLabel")
-        self.info.pack(fill="x")
+        self.table = ttk.Treeview(right, columns=cols, show="headings", height=4)
+        for c, t, w in (("banda", "Banda", 110), ("slide", "Slide", 70), ("kane", "Kane 8×8", 75),
+                        ("remote", "8×8 + remote", 90), ("exp", "Letteratura", 85)):
+            self.table.heading(c, text=t)
+            self.table.column(c, width=w, anchor="center")
+        self.table.pack(fill="x")
+        tip(self.table, "Masse efficaci in Γ in unità di m0. Per le lacune è la massa della lacuna: un valore "
+                        "negativo vuol dire curvatura sbagliata (la heavy hole delle slide).")
         self.canvas.mpl_connect("button_press_event", self.on_press)
         self.canvas.mpl_connect("motion_notify_event", self.on_motion)
         self.canvas.mpl_connect("button_release_event", lambda e: setattr(self, "_dragging", False))
 
         t2 = ttk.Frame(nb)
-        nb.add(t2, text="Massa efficace vs gap")
-        self.fig2 = Figure(figsize=(8, 4.6), dpi=100)
-        self.ax2 = self.fig2.add_subplot(111)
-        self.canvas2 = FigureCanvasTkAgg(self.fig2, master=t2)
-        NavigationToolbar2Tk(self.canvas2, t2).update()
-        self.canvas2.get_tk_widget().pack(fill="both", expand=True)
-        ttk.Label(t2, padding=6, wraplength=900, justify="left", style="Muted.TLabel", text=(
+        nb.add(t2, text="  Massa efficace vs gap  ")
+        ttk.Label(t2, padding=6, wraplength=900, justify="left", style="Hint.TLabel", text=(
             "Curva: formula delle slide m0/m* = 1 + (E_P/3)[2/E_G + 1/(E_G+Δ)] con E_P e Δ correnti. "
-            "Punti: masse di letteratura (Vurgaftman 2001). Gap piccola → elettrone leggero: le bande "
-            "vicine determinano la massa efficace (slide p. 48).")).pack(fill="x")
+            "Punti: masse di letteratura (Vurgaftman 2001). Gap piccola → elettrone leggero (slide p. 48).")).pack(
+            side="bottom", fill="x")
+        self.fig2 = Figure(figsize=(8, 4.6), dpi=100)
+        self.canvas2 = FigureCanvasTkAgg(self.fig2, master=t2)
+        make_toolbar(self.canvas2, t2)
+        self.canvas2.get_tk_widget().pack(fill="both", expand=True)
 
         t3 = ttk.Frame(nb)
-        nb.add(t3, text="Superfici isoenergetiche e DOS")
-        self.iso_lbl = ttk.Label(t3, padding=(6, 2), wraplength=1000, justify="left")
-        self.iso_lbl.pack(side="bottom", fill="x")
-        self.fig3 = Figure(figsize=(9, 4.6), dpi=100)
-        self.ax3d = self.fig3.add_subplot(121, projection="3d")
-        self.ax_dos = self.fig3.add_subplot(122)
+        nb.add(t3, text="  Superfici e DOS  ")
+        tiles = ttk.Frame(t3)
+        tiles.pack(side="bottom", fill="x", pady=(6, 0))
+        self.t_mdos0 = Tile(tiles, "Massa di densità degli stati al bordo")
+        self.t_mdos = Tile(tiles, "… all'energia scelta")
+        self.t_anis = Tile(tiles, "Anisotropia |k|max / |k|min", hint="1 = sfera")
+        self.t_iso_model = Tile(tiles, "Modello")
+        for t in (self.t_mdos0, self.t_mdos, self.t_anis, self.t_iso_model):
+            t.pack(side="left", fill="x", expand=True, padx=3)
+        self.fig3 = Figure(figsize=(9, 4.4), dpi=100)
         self.canvas3 = FigureCanvasTkAgg(self.fig3, master=t3)
-        NavigationToolbar2Tk(self.canvas3, t3).update()
+        make_toolbar(self.canvas3, t3)
         self.canvas3.get_tk_widget().pack(fill="both", expand=True)
         nb.bind("<<NotebookTabChanged>>", lambda e: self.update_iso())
+        self._show_placeholder("Il passo 4 usa il modello di Kane: servono E_G, Δ ed E_P.")
+
+    def _show_placeholder(self, text, button=True):
+        self.nb.pack_forget()
+        self.ph_lbl.configure(text=text)
+        if button:
+            self.ph_btn.pack()
+        else:
+            self.ph_btn.pack_forget()
+        self.placeholder.pack(fill="both", expand=True)
+
+    def _show_plots(self):
+        if not self.nb.winfo_ismapped():
+            self.placeholder.pack_forget()
+            self.nb.pack(fill="both", expand=True)
 
     # ------------------------------------------------------------ contesto
-    def set_context(self, ctx):
+    def set_context(self, ctx, missing_text=None, can_fetch=True):
         self.ctx = ctx
+        if ctx is None:
+            self._show_placeholder(missing_text or "Servono E_G, Δ ed E_P.", can_fetch)
+            self.banner.set("Nessun parametro di Kane in uso: compila E_G, Δ ed E_P nel pannello a sinistra"
+                            + (" oppure ricavali dal pseudopotenziale." if can_fetch else "."))
+            return
+        self._show_plots()
         has_T = ctx.get("alpha") is not None
         self.s_T.enable(has_T)
         if not has_T:
             self.s_T.set(0)
-        self.show["remote"].set(bool(ctx.get("remote")) and self.show["remote"].get())
+        if not ctx.get("remote"):
+            self.show["remote"].set(False)
         self._ray = None
+        self.banner.set(f"Valori in uso: E_G = {ctx['Eg0']:.3f} eV, Δ = {ctx['Delta']:.3f} eV, "
+                        f"E_P = {ctx['Ep']:.1f} eV — fonte: {ctx['source']}. "
+                        "Clicca o trascina sul grafico per leggere energie e masse.")
         self.redraw_soon()
 
     def redraw_soon(self, *_):
@@ -178,20 +233,12 @@ class Step4:
             return
         Eg, D, Ep = self.current()
         params = self.params()
-        if "remote" in params:
-            r = params["remote"]
-            self.remote_lbl.config(text=(f"Bande remote ({self.ctx['remote_source']}):\n"
-                                         f"γ1' = {r['g1p']:.2f}  γ2' = {r['g2p']:.2f}  γ3' = {r['g3p']:.2f}\n"
-                                         f"1+2F = {r['Ac']:.2f}  E_P usato = {r['Ep']:.1f} eV"))
-        else:
-            self.remote_lbl.config(text="Bande remote: parametri di Luttinger non disponibili\n"
-                                        "per questo materiale (modello 8×8 + remote disattivato).")
         kunit = 2 * np.pi / self.ctx["a_nm"]
         kmax = self.s_k.get() * kunit
         kk = np.linspace(0, kmax, 160)
         dL, dR = self.dirL.get(), self.dirR.get()
-        ax = self.ax
-        ax.clear()
+        fresh(self.fig)
+        ax = self.ax = self.fig.add_subplot(111)
         models = [m for m in ("slide", "kane", "remote") if self.show[m].get() and (m != "remote" or "remote" in params)]
         for model in models:
             for side, dname in ((-1, dL), (1, dR)):
@@ -201,27 +248,23 @@ class Step4:
                     E = K.bands_by_name(K.bands_8x8(kk[:, None] * K.DIRECTIONS[dname][None], params[model]))
                 for b in K.BANDS:
                     ax.plot(side * kk / kunit, E[b], MODEL_STYLE[model], color=BAND_COLORS[b], lw=1.8)
-        lo = -D - 0.6 * max(Eg, 0.3) - 0.2
-        hi = Eg + 0.8 * max(Eg, 0.3) + 0.2
-        ax.set_ylim(lo, hi)
+        ax.set_ylim(-D - 0.6 * max(Eg, 0.3) - 0.2, Eg + 0.8 * max(Eg, 0.3) + 0.2)
         km = self.s_k.get()
         ax.set_xlim(-km, km)
-        ax.axvline(0, color="0.6", lw=0.8)
+        ax.axvline(0, color=PAL["grid"], lw=0.9)
         for y in (0, Eg):
-            ax.axhline(y, color="0.85", lw=0.6)
+            ax.axhline(y, color=PAL["grid"], lw=0.7)
         ax.set_xticks([-km, 0, km])
         ax.set_xticklabels([f"{km:.2f}\n→ {K.DIRECTION_POINT[dL]} {dL}", "Γ", f"{km:.2f}\n{dR} → {K.DIRECTION_POINT[dR]}"])
         ax.set_xlabel("k  [2π/a]")
         ax.set_ylabel("Energia [eV]  (0 = cima della valenza)")
-        ax.set_title(f"{self.ctx['name']}   E_G = {Eg:.3f} eV   Δ = {D:.3f} eV   E_P = {Ep:.1f} eV   T = {self.s_T.get():.0f} K",
-                     fontsize=10)
+        ax.set_title(f"{self.ctx['name']}  ·  E_G = {Eg:.3f} eV  ·  Δ = {D:.3f} eV  ·  E_P = {Ep:.1f} eV  ·  T = {self.s_T.get():.0f} K")
         h = [Line2D([], [], color=BAND_COLORS[b], lw=2.5, label=K.BAND_NAMES[b]) for b in K.BANDS]
-        h += [Line2D([], [], color="0.3", ls=MODEL_STYLE[m], lw=1.8, label=MODEL_LABEL[m]) for m in models]
-        ax.legend(handles=h, loc="upper right", fontsize=8.5, framealpha=0.9)
+        h += [Line2D([], [], color=PAL["muted"], ls=MODEL_STYLE[m], lw=1.8, label=MODEL_LABEL[m]) for m in models]
+        ax.legend(handles=h, loc="upper right", fontsize=8.5)
         self._state = dict(params=params, Eg=Eg, D=D, Ep=Ep, kunit=kunit, dL=dL, dR=dR, models=models)
         if models:
             self.draw_cursor()
-        self.app._mpl_theme(self.fig)
         self.fig.tight_layout()
         self.canvas.draw_idle()
 
@@ -229,33 +272,33 @@ class Step4:
         mk = K.masses_8x8(params["kane"], dR)
         mr = K.masses_8x8(params["remote"], dR) if "remote" in params else None
         me = K.masses_experimental(self.ctx["remote"], dR) if self.ctx.get("remote") else None
+        self.mass_title.configure(text=f"Masse efficaci in Γ lungo {dR}")
         self.table.delete(*self.table.get_children())
         for b in K.BANDS:
             self.table.insert("", "end", values=[K.BAND_NAMES[b], f"{ms[b]:.4f}", f"{mk[b]:.4f}",
                                                  f"{mr[b]:.4f}" if mr else "—", f"{me[b]:.4f}" if me else "—"])
-        self.info.config(text=(f"Masse efficaci in Γ lungo {dR} [m0]; lacune: massa della lacuna, "
-                               "negativo = curvatura sbagliata. Parametri: " + self.ctx["source"]))
         self.redraw_mass_tab(Eg, D, Ep)
         self.update_iso()
 
     def redraw_mass_tab(self, Eg, D, Ep):
-        ax = self.ax2
-        ax.clear()
+        fresh(self.fig2)
+        ax = self.fig2.add_subplot(111)
         g = np.linspace(0.05, 3.0, 300)
         ax.plot(g, K.me_vs_gap(g, D, Ep), color=BAND_COLORS["e"],
-                label=f"Formula slide (E_P = {Ep:.1f} eV, Δ = {D:.2f} eV)")
+                label=f"Formula delle slide (E_P = {Ep:.1f} eV, Δ = {D:.2f} eV)")
         for name, m in K.MATERIALS.items():
-            ax.plot(m["Eg0"], m["me"], "o", color="k")
-            ax.annotate(name, (m["Eg0"], m["me"]), textcoords="offset points", xytext=(6, -10), fontsize=9)
-        ax.plot(Eg, K.me_vs_gap(Eg, D, Ep), "*", ms=14, color="#d62728", label=f"{self.ctx['name']} (parametri correnti)")
+            ax.plot(m["Eg0"], m["me"], "o", color=PAL["fg"], ms=6)
+            ax.annotate(name, (m["Eg0"], m["me"]), textcoords="offset points", xytext=(7, -11), fontsize=9,
+                        color=PAL["fg"])
+        ax.plot(Eg, K.me_vs_gap(Eg, D, Ep), "*", ms=15, color=PAL["star"], mec=PAL["fg"],
+                label=f"{self.ctx['name']} (parametri in uso)")
         ax.set_xlabel("E_G [eV]")
         ax.set_ylabel("m*_e / m0")
         ax.set_xlim(0, 3.0)
         ax.set_ylim(0, 0.2)
-        ax.grid(alpha=0.3)
+        ax.grid(True, alpha=0.6)
         ax.legend(loc="upper left", fontsize=9)
         ax.set_title("Massa efficace dell'elettrone in funzione della gap")
-        self.app._mpl_theme(self.fig2)
         self.fig2.tight_layout()
         self.canvas2.draw_idle()
 
@@ -294,27 +337,25 @@ class Step4:
         kmag = abs(x) * st["kunit"]
         model = self.primary_model()
         E = self.energies_at(model, kmag, dname)
-        self.ax.axvline(x, color="#d4a017", lw=1.3)
+        self.ax.axvline(x, color=PAL["star"], lw=1.4)
         for b in K.BANDS:
-            self.ax.plot([x], [E[b]], "o", color=BAND_COLORS[b], mec="k", ms=7, zorder=5)
-        lines = [f"Cursore: k = {abs(x):.3f} (2π/a) = {kmag:.3f} nm⁻¹ lungo {dname}  "
-                 f"[{MODEL_LABEL[model]}]  — clicca o trascina sul grafico"]
+            self.ax.plot([x], [E[b]], "o", color=BAND_COLORS[b], mec=PAL["fg"], ms=7, zorder=5)
+        self.cur_title.configure(text=f"Nel cursore: k = {abs(x):.3f} (2π/a) lungo {dname}  ·  {MODEL_LABEL[model]}")
+        self.cur_table.delete(*self.cur_table.get_children())
         for b in K.BANDS:
             f = lambda kk, b=b: self.energies_at(model, abs(kk), dname)[b]
             v, m, mv = K.local_props(f, kmag)
             if b != "e":
                 m, mv = -m, -mv
-            mstr = f"{m:+8.4f}" if np.isfinite(m) else "     ∞  "
-            lines.append(f"  {K.BAND_NAMES[b]:<15} E = {E[b]:+.4f} eV   v_g = {abs(v):.2e} m/s   "
-                         f"m_curv = {mstr} m0   m_vel = {mv:+8.4f} m0")
-        self.cursor_lbl.config(text="\n".join(lines))
+            self.cur_table.insert("", "end", values=[K.BAND_NAMES[b], f"{E[b]:+.4f}", f"{abs(v):.2e}",
+                                                     f"{m:+.4f}" if np.isfinite(m) else "∞", f"{mv:+.4f}"])
 
     # ------------------------------------------------------------ superfici e DOS
     def update_iso(self):
         if not self.ctx or not hasattr(self, "_state") or self.nb.index("current") != 2:
             return
         p = self.params().get("remote") or self.params()["kane"]
-        model_name = "8×8 + bande remote" if "remote" in self.params() else "Kane 8×8 (senza bande remote)"
+        model_name = "8×8 + bande remote" if "remote" in self.params() else "Kane 8×8"
         band = self.iso_band.get()
         kunit = self._state["kunit"]
         kmax = 0.25 * kunit
@@ -325,13 +366,16 @@ class Step4:
         R = self._ray
         emax = min(0.3, 0.98 * R.eps_max)
         if emax <= 0:
-            self.iso_lbl.config(text="Questa banda non ha energie disponibili nel dominio di calcolo.")
+            self.t_mdos0.set("—", "Banda senza energie disponibili nel dominio di calcolo.")
             return
         eps = min(self.s_eps.get() / 1000, emax)
         kk = R.k_at(eps)
         X, Y, Z = (kk[..., None] * R.dirs).transpose(2, 0, 1) / kunit
-        ax = self.ax3d
-        ax.clear()
+        fresh(self.fig3)
+        ax = self.fig3.add_subplot(121, projection="3d")
+        ax.set_facecolor(PAL["window"])
+        for a in (ax.xaxis, ax.yaxis, ax.zaxis):
+            a.set_pane_color((0, 0, 0, 0))
         rel = kk / np.nanmean(kk)
         norm = mcolors.Normalize(vmin=np.nanmin(rel), vmax=max(np.nanmax(rel), np.nanmin(rel) + 1e-3))
         ax.plot_surface(X, Y, Z, facecolors=cm.viridis(norm(rel)), rstride=1, cstride=1,
@@ -343,27 +387,24 @@ class Step4:
         ax.set_xlabel("k_x [2π/a]")
         ax.set_ylabel("k_y [2π/a]")
         ax.set_zlabel("k_z [2π/a]")
-        ax.set_title(f"{K.BAND_NAMES[band]}: E costante, {eps*1000:.0f} meV dal bordo\n"
-                     "colore = |k| / media (giallo = più lontano)", fontsize=9.5)
+        ax.set_title(f"{K.BAND_NAMES[band]} a {eps*1000:.0f} meV dal bordo\ncolore: |k| rispetto alla media (giallo = più lontano)",
+                     fontsize=9.5)
         eg = np.linspace(emax / 60, emax, 60)
         N, g = R.dos(eg)
         Npar = N[0] * (eg / eg[0])**1.5
-        ax2 = self.ax_dos
-        ax2.clear()
+        ax2 = self.fig3.add_subplot(122)
         ax2.plot(eg * 1000, g * 10, color=BAND_COLORS[band], lw=2, label=model_name)
-        ax2.plot(eg * 1000, np.gradient(Npar, eg) * 10, "--", color="0.35", label="parabolica (stessa massa in Γ)")
-        ax2.axvline(eps * 1000, color="#d4a017", lw=1.2)
+        ax2.plot(eg * 1000, np.gradient(Npar, eg) * 10, "--", color=PAL["muted"], label="parabolica (stessa massa in Γ)")
+        ax2.axvline(eps * 1000, color=PAL["star"], lw=1.3)
         ax2.set_xlabel("Energia dal bordo di banda [meV]")
         ax2.set_ylabel("g(E)  [10²⁰ cm⁻³ eV⁻¹]")
-        ax2.set_title("Densità degli stati (spin incluso)", fontsize=10)
-        ax2.grid(alpha=0.3)
+        ax2.set_title("Densità degli stati (spin incluso)")
+        ax2.grid(True, alpha=0.6)
         ax2.legend(fontsize=8.5, loc="upper left")
-        self.app._mpl_theme(self.fig3)
         self.fig3.tight_layout()
         self.canvas3.draw_idle()
         Ne, _ = R.dos(np.array([eps, eps * 1.0001]))
-        anis = np.nanmax(kk) / np.nanmin(kk)
-        self.iso_lbl.config(text=(
-            f"Massa di densità degli stati: {K.dos_mass(N[0], eg[0]):.4f} m0 al bordo, "
-            f"{K.dos_mass(Ne[0], eps):.4f} m0 a {eps*1000:.0f} meV.   Anisotropia |k|max/|k|min = {anis:.2f}.   "
-            f"Modello: {model_name}."))
+        self.t_mdos0.set(f"{K.dos_mass(N[0], eg[0]):.4f} m0")
+        self.t_mdos.set(f"{K.dos_mass(Ne[0], eps):.4f} m0", f"a {eps*1000:.0f} meV")
+        self.t_anis.set(f"{np.nanmax(kk) / np.nanmin(kk):.2f}")
+        self.t_iso_model.set(model_name)
