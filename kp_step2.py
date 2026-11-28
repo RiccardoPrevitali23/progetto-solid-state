@@ -338,6 +338,7 @@ class Step2Mixin:
             self.pw = model if key in ("epm", "nfe", "free") else None
             self.unlock(2, True)
             self.draw_bands()
+            self.step5.on_bands()
             self.status(f"Bande calcolate con {SOLVER_NAMES[key]}.")
 
         self.worker.run(job, done, lambda e: self.error("Calcolo delle bande", e), "bande")

@@ -137,6 +137,17 @@ def test_acoustic_are_translations():
     assert np.all(w > 0.999)
 
 
+def test_transport_text():
+    import kp_step5 as S
+    x = dict(T=300.0, model_name="Keating", level="A", reduced=False, N=2, unit="THz", uf=1.0, gap=-0.1,
+             stable=True, keating=True, theta_lit=645.0, theta_model=645.0, vL=8400.0, vT1=5800.0, vT2=5800.0,
+             vm=6000.0, vdir="[100]", vg_ac=2000.0, vg_op=600.0, odd=False, metal=False, polar=False,
+             elec=dict(model="TB", gap=1.1, direct=False, q_ph=[("TA", 30.0)], q_abs=0.85))
+    out = S.transport_comments(x)
+    txt = " ".join(t for _, t in out)
+    assert "umklapp" in txt and "Fröhlich" in txt and "indiretta" in txt
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for t in tests:

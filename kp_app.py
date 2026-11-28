@@ -1,12 +1,12 @@
 """
 k·p Explorer - dal cristallo alla massa efficace.
 
-Flusso a passi:  1 Cristallo  ->  2 Bande  ->  3 k·p  ->  4 Masse e DOS
+Flusso a passi:  1 Cristallo  ->  2 Bande  ->  3 k·p  ->  4 Masse e DOS  ->  5 Fononi
 Avvio:  python kp_app.py
 Requisiti: Python 3.9+ con Tkinter, numpy, matplotlib, spglib, seekpath, gemmi, sv-ttk
 
 Struttura: questo file contiene la finestra (barra dei passi, tema, file, guida) e i
-parametri di Kane del passo 4; i passi sono in kp_step1..4.py.
+parametri di Kane del passo 4; i passi sono in kp_step1..5.py (fononi: phonons.py).
 """
 
 from __future__ import annotations
@@ -27,6 +27,7 @@ from kp_step1 import Step1Mixin
 from kp_step2 import Step2Mixin
 from kp_step3 import Step3Mixin
 from kp_step4 import Step4
+from kp_step5 import Step5
 from ui_widgets import (LEVEL_CHIP, PAL, ScrollFrame, Section, ToolTip, Worker, chip, clean_number, make_toolbar,
                         set_theme, tip)
 
@@ -37,14 +38,16 @@ except ImportError:                      # l'app funziona anche senza il tema
 
 KANE_DATA = C.load_json("kane_vurgaftman_2001.json")
 
-STEPS = ["Cristallo", "Bande", "k·p", "Masse e DOS"]
+STEPS = ["Cristallo", "Bande", "k·p", "Masse e DOS", "Fononi"]
 STEP_TIPS = ["Scegli o costruisci il cristallo e controlla la scheda del materiale.",
              "Bande lungo il percorso della zona di Brillouin, con il modello scelto.",
              "Sviluppo k·p in un punto k0: masse efficaci e validità dell'approssimazione.",
-             "Modelli delle slide (Kane 8×8): bande, masse, superfici isoenergetiche, DOS."]
+             "Modelli delle slide (Kane 8×8): bande, masse, superfici isoenergetiche, DOS.",
+             "Dispersione fononica, commenti sul trasporto, calore specifico (Debye ed Einstein)."]
 LOCK_REASON = {1: "Prima costruisci un cristallo valido al passo 1.",
                2: "Prima calcola le bande al passo 2.",
-               3: "Il passo 4 usa il modello di Kane: vale solo per diamante e zincoblenda (reticolo cF tetraedrico)."}
+               3: "Il passo 4 usa il modello di Kane: vale solo per diamante e zincoblenda (reticolo cF tetraedrico).",
+               4: "Prima costruisci un cristallo valido al passo 1."}
 KANE_FIELDS = (
     ("Necessari", (("Eg0", "E_G [eV]", "Gap diretta in Γ a 0 K."),
                    ("Delta", "Δ [eV]", "Separazione spin-orbita della valenza in Γ."),
@@ -64,7 +67,7 @@ KANE_SOURCE = {"lit": ("Vurgaftman 2001 · verificato", "#2e7d32"),
 HELP = """\
 k·p EXPLORER — COME SI USA
 
-La barra in alto mostra i quattro passi: ✓ = fatto, 🔒 = bloccato (passa il
+La barra in alto mostra i cinque passi: ✓ = fatto, 🔒 = bloccato (passa il
 mouse per sapere perché). In ogni passo il riquadro azzurro dice cosa fare.
 
 1  CRISTALLO
@@ -100,8 +103,23 @@ mouse per sapere perché). In ogni passo il riquadro azzurro dice cosa fare.
    cursore, massa vs gap, superfici isoenergetiche e densità degli stati.
    I parametri di Kane sono a sinistra, con la loro fonte.
 
+5  FONONI (qualsiasi cristallo)
+   Dispersione ω(q) sullo stesso percorso delle bande, con matrice dinamica
+     D_ab(q) = Σ_R Φ_ab(R) e^{iq·(R+τ_b−τ_a)} / √(M_a M_b),   ω² = autovalori.
+   A = Keating (diamante/zincoblenda, parametri di Martin 1970), con splitting
+       LO–TO dalle frequenze sperimentali in Γ nei cristalli polari;
+   B = molle centrali scalate sulla Θ_D sperimentale (Kittel), un elemento;
+   C = molle centrali didattiche (senza K₁: unità ridotte).
+   Clic sul grafico: ν, ħω e velocità di gruppo v_g = ∇_q ω (Hellmann–Feynman).
+   «Trasporto»: velocità del suono, regime di umklapp, Fröhlich vs potenziale
+   di deformazione, fononi per la gap indiretta (dalle bande del passo 2).
+   «Debye vs Einstein»: C_V(T), con cursore; Debye per gli acustici +
+   Einstein per gli ottici nei cristalli con più atomi.
+
 LIMITI
  - Il pseudopotenziale non include lo spin-orbita (Δ = 0).
+ - Fononi: modello armonico; nessuna stima di κ o mobilità (mancano γ di
+   Grüneisen e potenziali di deformazione). Keating sovrastima i TA di bordo zona.
  - Il pseudopotenziale locale di Cohen-Bergstresser sottostima E_P
    (GaAs: 18 eV contro 28.8 eV di Vurgaftman).
  - I valori marcati "da verificare" non sono stati controllati su una fonte.
@@ -122,7 +140,7 @@ class App(Step1Mixin, Step2Mixin, Step3Mixin, tk.Tk):
         self.crystal = self.material = self.card = self.std = self.bands = self.pw = None
         self.kane_source = None
         self._kp_visited = False
-        self.unlocked = {0: True, 1: False, 2: False, 3: False}
+        self.unlocked = {0: True, 1: False, 2: False, 3: False, 4: False}
         self.step = 0
         self.figs = []
 
@@ -140,14 +158,18 @@ class App(Step1Mixin, Step2Mixin, Step3Mixin, tk.Tk):
         self.sides = [ScrollFrame(self.side_host, width=330) for _ in STEPS]
         self.mains = [ttk.Frame(self.main_host) for _ in STEPS]
         self.step4 = Step4(self)
+        self.step5 = Step5(self)
         self._build_step1()
         self._build_step2()
         self._build_step3()
         self._build_kane_section(self.sides[3].inner)
         self.step4.build_side(self.sides[3].inner)
         self.step4.build_main(self.mains[3])
+        self.step5.build_side(self.sides[4].inner)
+        self.step5.build_main(self.mains[4])
         self.figs += [(self.step4.fig, self.step4.canvas), (self.step4.fig2, self.step4.canvas2),
-                      (self.step4.fig3, self.step4.canvas3)]
+                      (self.step4.fig3, self.step4.canvas3), (self.step5.fig, self.step5.canvas),
+                      (self.step5.fig2, self.step5.canvas2)]
         self._theme_canvases()
         self.show_step(0)
         self.load_preset(self.preset_names.index("GaAs"))
@@ -194,6 +216,7 @@ class App(Step1Mixin, Step2Mixin, Step3Mixin, tk.Tk):
             self._k0_changed()
         if self.step4.ctx:
             self.step4.redraw()
+        self.step5.redraw()
         self._update_kane_chip()
 
     def _figure(self, parent, size=(8, 4.8), toolbar=True):
@@ -229,7 +252,8 @@ class App(Step1Mixin, Step2Mixin, Step3Mixin, tk.Tk):
         ttk.Separator(self, orient="horizontal").pack(fill="x")
 
     def _refresh_stepper(self):
-        done = [self.crystal is not None, self.bands is not None, self._kp_visited, False]
+        done = [self.crystal is not None, self.bands is not None, self._kp_visited, False,
+                self.step5.res is not None]
         for i, b in enumerate(self.step_btns):
             locked = not self.unlocked[i]
             icon = "🔒 " if locked else ("✓ " if done[i] and i != self.step else "")
@@ -301,6 +325,8 @@ class App(Step1Mixin, Step2Mixin, Step3Mixin, tk.Tk):
             self.prepare_kp()
         if i == 3:
             self.step4.redraw_soon()
+        if i == 4:
+            self.step5.on_show()
 
     def unlock(self, i, on=True):
         self.unlocked[i] = on
@@ -330,6 +356,8 @@ class App(Step1Mixin, Step2Mixin, Step3Mixin, tk.Tk):
             self.unlock(1, True)
             self.unlock(2, False)
             self.unlock(3, C.is_tetrahedral_fcc(cr))
+            self.step5.on_crystal()
+            self.unlock(4, True)
             self.st_mat.config(text=f"{card['name']} ({card['formula']})")
             self.st_sg.config(text=f"{card['spacegroup']} (n. {card['sg_number']})")
             self.status(card["database"]["text"])
@@ -501,7 +529,7 @@ class App(Step1Mixin, Step2Mixin, Step3Mixin, tk.Tk):
             return
         settings = dict(kane=self._kane_strings(), kane_source=self.kane_source, solver=self.solver.get(),
                         ecut=self.s_ecut.get(), nbands=self.s_nb.get(), V0=self.s_V0.get(),
-                        emptycore=self.ec_table.rows(), tb=self.tb_table.rows())
+                        emptycore=self.ec_table.rows(), tb=self.tb_table.rows(), phonons=self.step5.get_state())
         C.save_config(path, self.crystal, settings)
         self.status(f"Configurazione salvata: {os.path.basename(path)}")
 
@@ -533,6 +561,7 @@ class App(Step1Mixin, Step2Mixin, Step3Mixin, tk.Tk):
         self.s_nb.set(st.get("nbands", self.s_nb.get()))
         self.s_V0.set(st.get("V0", self.s_V0.get()))
         self.apply_kane()
+        self.step5.set_state(st.get("phonons"))       # assente nei file salvati prima del passo 5
         self.status("Configurazione caricata.")
 
     def show_help(self):
