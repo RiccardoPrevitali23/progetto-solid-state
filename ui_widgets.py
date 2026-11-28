@@ -363,20 +363,55 @@ class RowEditor(ttk.Frame):
 # Tooltip
 # ---------------------------------------------------------------------------
 class ToolTip:
+    """Spiegazione che compare passando il mouse. Non resta mai orfana:
+    - un solo timer per volta (un nuovo <Enter> annulla quello vecchio);
+    - prima di comparire controlla che il mouse sia ancora sul widget e che il widget sia visibile;
+    - mentre e' aperta controlla ogni 200 ms che il mouse non se ne sia andato (al cambio di passo o
+      di scheda il widget sparisce senza ricevere <Leave>);
+    - ToolTip.hide_all() chiude tutte quelle aperte (usata al cambio di passo e di scheda)."""
+
+    _open = set()
+
     def __init__(self, widget, text, delay=450):
         self.widget, self.text, self.delay = widget, text, delay
         self.tip = None
         self._after = None
+        self._poll = None
         widget.bind("<Enter>", self._schedule, add="+")
         widget.bind("<Leave>", self._hide, add="+")
         widget.bind("<ButtonPress>", self._hide, add="+")
+        widget.bind("<Unmap>", self._hide, add="+")
+        widget.bind("<Destroy>", self._hide, add="+")
 
-    def _schedule(self, _):
+    def _schedule(self, _=None):
+        self._cancel()
         self._after = self.widget.after(self.delay, self._show)
 
+    def _cancel(self):
+        for attr in ("_after", "_poll"):
+            aid = getattr(self, attr)
+            if aid:
+                try:
+                    self.widget.after_cancel(aid)
+                except tk.TclError:
+                    pass
+                setattr(self, attr, None)
+
+    def _pointer_inside(self):
+        try:
+            if not self.widget.winfo_viewable():
+                return False
+            px, py = self.widget.winfo_pointerxy()
+            x0, y0 = self.widget.winfo_rootx(), self.widget.winfo_rooty()
+            return x0 <= px < x0 + self.widget.winfo_width() and y0 <= py < y0 + self.widget.winfo_height()
+        except tk.TclError:
+            return False
+
     def _show(self):
-        if self.tip or not self.text:
+        self._after = None
+        if self.tip or not self.text or not self._pointer_inside():
             return
+        ToolTip.hide_all()                       # al massimo una spiegazione aperta
         x = self.widget.winfo_rootx() + 16
         y = self.widget.winfo_rooty() + self.widget.winfo_height() + 4
         self.tip = tw = tk.Toplevel(self.widget)
@@ -385,14 +420,32 @@ class ToolTip:
         tk.Label(tw, text=self.text, justify="left", background="#fffbe6", foreground="#222",
                  relief="solid", borderwidth=1, wraplength=380, padx=6, pady=4,
                  font=("TkDefaultFont", 9)).pack()
+        ToolTip._open.add(self)
+        self._poll = self.widget.after(200, self._check)
+
+    def _check(self):
+        self._poll = None
+        if not self.tip:
+            return
+        if self._pointer_inside():
+            self._poll = self.widget.after(200, self._check)
+        else:
+            self._hide()
 
     def _hide(self, _=None):
-        if self._after:
-            self.widget.after_cancel(self._after)
-            self._after = None
+        self._cancel()
         if self.tip:
-            self.tip.destroy()
+            try:
+                self.tip.destroy()
+            except tk.TclError:
+                pass
             self.tip = None
+        ToolTip._open.discard(self)
+
+    @classmethod
+    def hide_all(cls):
+        for t in list(cls._open):
+            t._hide()
 
 
 def tip(widget, text):

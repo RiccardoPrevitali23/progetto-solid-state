@@ -154,6 +154,7 @@ class App(Step1Mixin, Step2Mixin, Step3Mixin, tk.Tk):
         self.main_host = ttk.Frame(body, padding=(10, 8))
         self.main_host.pack(side="left", fill="both", expand=True)
         self.worker = Worker(self, self._busy, self._progress)
+        self.bind_all("<<NotebookTabChanged>>", lambda e: ToolTip.hide_all(), add="+")
 
         self.sides = [ScrollFrame(self.side_host, width=330) for _ in STEPS]
         self.mains = [ttk.Frame(self.main_host) for _ in STEPS]
@@ -309,6 +310,7 @@ class App(Step1Mixin, Step2Mixin, Step3Mixin, tk.Tk):
 
     # ================================================================== passi
     def show_step(self, i):
+        ToolTip.hide_all()                 # il widget sotto il mouse sparisce senza evento <Leave>
         if not self.unlocked[i]:
             self.status("🔒 " + LOCK_REASON.get(i, ""))
             self.bell()
