@@ -437,7 +437,8 @@
     "Vs*apc": 1.3196,
     "Vpas*c": 0.0
    },
-   "verified": true
+   "verified": false,
+   "warning": "Con i valori della Tabella 1 cosi' come stampati (E(s,c) = 0.9350, V(pa,s*c) = 0) il fondo della conduzione in Gamma esce a 4.05 eV, contro 2.28 eV del pseudopotenziale di Cohen-Bergstresser: possibile errore di stampa nella fonte, non risolto. Da verificare; per ZnTe usa il pseudopotenziale."
   }
  }
 }

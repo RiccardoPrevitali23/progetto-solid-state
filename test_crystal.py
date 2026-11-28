@@ -97,7 +97,8 @@ Na1 Na 0 0 0
 Cl1 Cl 0.5 0.5 0.5
 """
 p = os.path.join(tempfile.mkdtemp(), "nacl.cif")
-open(p, "w").write(cif)
+with open(p, "w") as fh:
+    fh.write(cif)
 c = C.from_cif(p)
 s = c.symmetry()
 check(s["number"] == 225 and len(c.species) == 8, f"CIF NaCl: gruppo {s['number']}, {len(c.species)} atomi")

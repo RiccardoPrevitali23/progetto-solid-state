@@ -50,52 +50,61 @@ def sk_block(l, m, n, V):
 
 
 def neighbors(prim, shell_tol=0.05):
-    """Coppie di primi vicini (i, j, vettore d da i a j) nella cella primitiva."""
+    """Coppie di primi vicini (i, j, vettore d da i a j) nella cella primitiva.
+    Ogni atomo ha la sua distanza di primo vicino d_i: la coppia (i, j) entra se e' fra i primi
+    vicini di almeno uno dei due, cioe' r <= (1 + tol) max(d_i, d_j). Con una sola distanza minima
+    globale gli atomi con legami piu' lunghi (Sr in SrTiO3: Sr-O 2.76 A contro Ti-O 1.95 A)
+    restavano senza vicini."""
     cart = prim.cart
     L = prim.lattice
     R = np.array([[a, b, c] for a in range(-2, 3) for b in range(-2, 3) for c in range(-2, 3)]) @ L
-    pairs = []
-    dmin = np.inf
-    for i in range(len(cart)):
-        for j in range(len(cart)):
-            d = cart[j] + R - cart[i]
-            r = np.linalg.norm(d, axis=1)
+    n = len(cart)
+    dmin_at = np.full(n, np.inf)
+    for i in range(n):
+        for j in range(n):
+            r = np.linalg.norm(cart[j] + R - cart[i], axis=1)
             r[r < 1e-8] = np.inf
-            dmin = min(dmin, r.min())
-    for i in range(len(cart)):
-        for j in range(len(cart)):
+            dmin_at[i] = min(dmin_at[i], r.min())
+    pairs = []
+    for i in range(n):
+        for j in range(n):
             d = cart[j] + R - cart[i]
             r = np.linalg.norm(d, axis=1)
+            cut = (1 + shell_tol) * max(dmin_at[i], dmin_at[j])
             for v, rr in zip(d, r):
-                if 1e-8 < rr <= dmin * (1 + shell_tol):
+                if 1e-8 < rr <= cut:
                     pairs.append((i, j, v))
-    return pairs, dmin
+    return pairs, float(dmin_at.min())
 
 
 class TightBinding:
     def __init__(self, prim, onsite, hopping, n_electrons=None):
-        """onsite[i] = {'s':, 'p':, 's*':} per l'atomo i; hopping(i, j, d) -> dict V."""
+        """onsite[i] = {'s':, 'p':, 's*':} per l'atomo i (s* facoltativo); hopping(i, j, d) -> dict V.
+        La base ha 5 orbitali per atomo (s, p, s*) solo se il modello ha davvero l'orbitale s*
+        (Vogl); altrimenti 4 (s, p): niente stati fittizi ad alta energia nei grafici."""
         self.prim = prim
         self.pairs, self.dmin = neighbors(prim)
         self.n_atoms = len(prim.species)
         self.onsite = onsite
         self.n_electrons = n_electrons
+        self.norb = 5 if all("s*" in o for o in onsite) else 4
         self.blocks = []
         for i, j, d in self.pairs:
             r = np.linalg.norm(d)
-            self.blocks.append((i, j, d, sk_block(*(d / r), hopping(i, j, d))))
+            self.blocks.append((i, j, d, sk_block(*(d / r), hopping(i, j, d))[:self.norb, :self.norb]))
 
     @property
     def size(self):
-        return 5 * self.n_atoms
+        return self.norb * self.n_atoms
 
     def hamiltonian(self, k):
         H = np.zeros((self.size, self.size), complex)
+        no = self.norb
         for i, os_ in enumerate(self.onsite):
-            sl = slice(5 * i, 5 * i + 5)
-            H[sl, sl] += np.diag([os_["s"], os_["p"], os_["p"], os_["p"], os_.get("s*", 1e3)])
+            sl = slice(no * i, no * i + no)
+            H[sl, sl] += np.diag([os_["s"], os_["p"], os_["p"], os_["p"], os_.get("s*", 0.0)][:no])
         for i, j, d, blk in self.blocks:
-            H[5 * i:5 * i + 5, 5 * j:5 * j + 5] += np.exp(1j * k @ d) * blk
+            H[no * i:no * i + no, no * j:no * j + no] += np.exp(1j * k @ d) * blk
         return 0.5 * (H + H.conj().T)
 
     def solve(self, kpts, nbands=None):
@@ -147,7 +156,7 @@ def harrison_model(prim, term_values, n_electrons=None):
     missing = [s for s in set(prim.species) if s not in term_values]
     if missing:
         raise ValueError(f"Servono e_s ed e_p (eV) per: {', '.join(missing)}")
-    onsite = [dict(s=term_values[s][0], p=term_values[s][1], **{"s*": 1e3}) for s in prim.species]
+    onsite = [dict(s=term_values[s][0], p=term_values[s][1]) for s in prim.species]
 
     def hopping(i, j, d):
         f = HBAR2_M / np.dot(d, d)

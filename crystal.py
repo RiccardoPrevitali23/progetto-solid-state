@@ -114,6 +114,11 @@ BRAVAIS = {"cP": ("cubico", "P"), "cI": ("cubico", "I"), "cF": ("cubico", "F"),
            "mP": ("monoclino", "P"), "mC": ("monoclino", "C"), "aP": ("triclino", "P")}
 
 
+# Tolleranza di simmetria unica per spglib e seekpath (Angstrom): con valori diversi un CIF con
+# coordinate a 4-5 decimali (0.3333) e' esagonale per spglib e triclino/ortorombico per seekpath.
+SYMPREC = 1e-3
+
+
 def fixed_cell_params(system, p):
     """Completa (a,b,c,alpha,beta,gamma) con i valori fissati dal sistema cristallino."""
     a = p["a"]
@@ -220,7 +225,7 @@ class Crystal:
         return best
 
     # --- simmetria
-    def symmetry(self, symprec=1e-3):
+    def symmetry(self, symprec=SYMPREC):
         """Analisi di simmetria con spglib. Solleva CrystalError con messaggi chiari."""
         dmin = self.min_distance()
         if dmin < 0.5:
@@ -248,7 +253,7 @@ class Crystal:
         """Cella primitiva standardizzata e percorso (seekpath, HPKOT).
         Attenzione: seekpath puo' ruotare/ridefinire la cella; la trasformazione viene riportata."""
         try:
-            r = seekpath.get_path(self.spg_cell, with_time_reversal=with_time_reversal)
+            r = seekpath.get_path(self.spg_cell, with_time_reversal=with_time_reversal, symprec=SYMPREC)
         except Exception as e:  # seekpath segnala celle non standardizzabili
             raise CrystalError(f"Impossibile costruire il percorso in zona di Brillouin: {e}")
         prim = Crystal(np.array(r["primitive_lattice"]), [SYMBOL_OF[z] for z in r["primitive_types"]],
@@ -296,11 +301,16 @@ def _expand_positions(sites, centering, params):
 
 
 def _dedupe(species, frac, tol=1e-4):
+    """Toglie le copie dello STESSO elemento nella stessa posizione (generate dalla simmetria o
+    dalla centratura). Due elementi diversi nello stesso punto non sono un doppione: restano
+    entrambi e il controllo sulle distanze segnala la sovrapposizione."""
     out_s, out_f = [], []
     for s, f in zip(species, frac):
         f = np.mod(f, 1.0)
         dup = False
-        for f2 in out_f:
+        for s2, f2 in zip(out_s, out_f):
+            if s2 != s:
+                continue
             d = np.abs(f - f2)
             d = np.minimum(d, 1 - d)
             if np.all(d < tol):
@@ -357,8 +367,16 @@ def from_spacegroup(sg, params, wyckoff_sites, name="Cristallo da gruppo spazial
     if g is None:
         raise CrystalError(f"Gruppo spaziale non riconosciuto: {sg}")
     system = crystal_system_of(g.number)
-    if system == "trigonale" and g.hm.startswith("R") and ":R" not in g.xhm():
-        system = "trigonale"
+    note = ""
+    if g.xhm().endswith(":R"):
+        # Assi romboedrici: i parametri dell'app sono quelli esagonali (a, c). Le coordinate date
+        # nel setting :R si portano nel setting esagonale (obverse) e si usano le sue operazioni:
+        # a_r1 = (2/3,1/3,1/3), a_r2 = (-1/3,1/3,1/3), a_r3 = (-1/3,-2/3,1/3) in assi esagonali.
+        M = np.array([[2, 1, 1], [-1, 1, 1], [-1, -2, 1]]) / 3.0
+        wyckoff_sites = [(el, list(np.asarray(xyz, float) @ M)) for el, xyz in
+                         [(el, [float(eval(str(c), {"__builtins__": {}}, {})) for c in xyz]) for el, xyz in wyckoff_sites]]
+        g = gemmi.find_spacegroup_by_name(g.xhm()[:-2] + ":H")
+        note = " (coordinate romboedriche convertite in assi esagonali)"
     lat = lattice_from_params(*fixed_cell_params(system, params))
     sp, frac = [], []
     for el, xyz in wyckoff_sites:
@@ -366,7 +384,7 @@ def from_spacegroup(sg, params, wyckoff_sites, name="Cristallo da gruppo spazial
             sp.append(el)
             frac.append(op.apply_to_xyz(list(map(float, xyz))))
     sp, frac = _dedupe(sp, frac)
-    return Crystal(lat, sp, frac, name=name, origin=f"gruppo spaziale {g.xhm()} (n. {g.number})",
+    return Crystal(lat, sp, frac, name=name, origin=f"gruppo spaziale {g.xhm()} (n. {g.number}){note}",
                    intended_sg=g.number)
 
 
@@ -379,18 +397,24 @@ def from_cif(path):
         raise CrystalError(f"File CIF non leggibile: {e}")
     try:
         # ordine: operazioni di simmetria del CIF, poi simbolo di Hall, H-M, numero
-        st.determine_and_set_spacegroup("S.H12")
+        st.determine_and_set_spacegroup("S.H12N")       # N = solo il numero (_symmetry_Int_Tables_number)
     except Exception as e:
         raise CrystalError(f"Gruppo spaziale del CIF non interpretabile: {e}")
     sites = st.get_all_unit_cell_sites()
     if not sites:
         raise CrystalError("Il CIF non contiene posizioni atomiche.")
-    partial = [s.label for s in sites if s.occ < 0.999]
     lat = np.array(st.cell.orth.mat).T          # colonne di orth = vettori di reticolo
     species = [s.element.name for s in sites]
+    isotopes = sorted({x for x in species if x in ("D", "T")})
+    species = ["H" if x in ("D", "T") else x for x in species]      # deuterio e trizio: idrogeno
     frac = np.array([[s.fract.x, s.fract.y, s.fract.z] for s in sites])
+    occ = np.array([s.occ for s in sites])
+    _check_disorder(st, sites, species, frac, occ, lat)
+    partial = [s.label for s in sites if s.occ < 0.999]
     sp, frac = _dedupe(species, frac)
     c = Crystal(lat, sp, frac, name=st.name or os.path.basename(path), origin=f"CIF {os.path.basename(path)}")
+    if isotopes:
+        c.meta["warning"] = f"{'/'.join(isotopes)} trattato come idrogeno (stessi elettroni; la massa cambia)."
     sg = getattr(st, "spacegroup", None)
     if sg is not None:
         c.intended_sg = sg.number
@@ -399,13 +423,52 @@ def from_cif(path):
     return c
 
 
+def _check_disorder(st, sites, species, frac, occ, lat):
+    """Un CIF con disordine non descrive un cristallo periodico con una base fissa: l'app lo
+    rifiuta con il motivo, invece di scartare atomi in silenzio (stechiometria e simmetria sbagliate).
+    - disordine chimico: elementi diversi sullo stesso sito (es. Sr/La in Sr0.6La0.4TiO3);
+    - disordine di posizione: lo stesso atomo distribuito su posizioni alternative a meno di 1 A.
+    Un sito isolato con occupazione < 1 (vacanze) resta, con un avviso."""
+    part = np.where(occ < 0.999)[0]
+    if not len(part):
+        return
+    shifts = np.array([[i, j, k] for i in (-1, 0, 1) for j in (-1, 0, 1) for k in (-1, 0, 1)])
+    chem, pos = set(), set()
+    for a in part:
+        for b in range(len(sites)):
+            if b == a:
+                continue
+            d = frac[b] - frac[a]
+            r = np.min(np.linalg.norm((d - np.round(d) + shifts) @ lat, axis=1))
+            if r < 1e-3 and species[a] != species[b]:
+                chem.add(tuple(sorted((sites[a].label, sites[b].label))))
+            elif 1e-3 <= r < 1.0:
+                pos.add(tuple(sorted((sites[a].label, sites[b].label))))
+    if chem:
+        ex = ", ".join("/".join(p) for p in sorted(chem)[:4])
+        raise CrystalError(f"Il CIF descrive un cristallo con disordine chimico (più elementi sullo stesso sito: "
+                           f"{ex}). L'app lavora con cristalli ordinati, con una base atomica fissa: usa una "
+                           "struttura ordinata (per esempio una supercella con gli atomi assegnati) o il composto "
+                           "senza sostituzioni.")
+    if pos:
+        ex = ", ".join("/".join(p) for p in sorted(pos)[:4])
+        raise CrystalError(f"Il CIF descrive un disordine di posizione (lo stesso atomo su posizioni alternative a "
+                           f"meno di 1 Å: {ex}). Tenere tutte le posizioni metterebbe atomi sovrapposti: scegli "
+                           "una sola posizione per sito nel CIF.")
+
+
 # ---------------------------------------------------------------------------
 # Zona di Brillouin: poliedro di Wigner-Seitz del reticolo reciproco
 # ---------------------------------------------------------------------------
 def brillouin_zone(recip):
     """Vertici e facce della prima zona di Brillouin (cella di Wigner-Seitz del
     reticolo reciproco), per intersezione dei piani bisettori. Senza scipy."""
-    G = np.array([i * recip[0] + j * recip[1] + k * recip[2]
+    # Base ridotta (Niggli) del reticolo reciproco: con celle molto allungate o oblique i vettori
+    # che definiscono le facce non sono combinazioni piccole della base originale.
+    red = spglib.niggli_reduce(np.asarray(recip, float), eps=1e-8)
+    if red is None:
+        red = np.asarray(recip, float)
+    G = np.array([i * red[0] + j * red[1] + k * red[2]
                   for i in range(-2, 3) for j in range(-2, 3) for k in range(-2, 3)
                   if (i, j, k) != (0, 0, 0)])
     G = G[np.argsort(np.linalg.norm(G, axis=1))][:60]
@@ -511,7 +574,7 @@ def build_material(m):
 def database_match(crystal, sym=None):
     """Confronta il cristallo con il database: stessa composizione, stesso
     gruppo spaziale e volume per atomo entro il 5%.
-    Livelli: 'presente' / 'composizione_presente' / 'assente'."""
+    Livelli: 'presente' / 'volume_diverso' / 'composizione_presente' / 'assente'."""
     sym = sym or crystal.symmetry()
     f, cnt = crystal.formula()
     vpa = crystal.volume / len(crystal.species)
@@ -528,9 +591,12 @@ def database_match(crystal, sym=None):
             if abs(vpa / vpa2 - 1) < 0.05:
                 return dict(status="presente", material=m,
                             text=f"Presente nel database: {m['name']} ({m['params_source']})")
-            return dict(status="presente", material=m,
-                        text=f"Struttura nel database ({m['name']}), ma volume per atomo diverso del "
-                             f"{100*(vpa/vpa2-1):+.0f}%: i dati del materiale potrebbero non valere.")
+            # stessa struttura ma cella molto diversa: i parametri empirici (form factor, Vogl, Kane,
+            # fononi) sono fittati a quel volume e non valgono qui -> nessun livello A
+            return dict(status="volume_diverso", material=None, similar=m,
+                        text=f"Stessa struttura di {m['name']} nel database, ma volume per atomo diverso del "
+                             f"{100*(vpa/vpa2-1):+.0f}%: i parametri di letteratura valgono solo vicino al volume "
+                             "di equilibrio, quindi qui non vengono usati (niente modelli di livello A).")
     if same_comp:
         return dict(status="composizione_presente", material=None,
                     text=f"La composizione {f} e' nel database, ma con un'altra struttura "
@@ -574,7 +640,10 @@ def solvers_for(crystal, sym=None, match=None):
         out["epm"] = dict(ok=True, level="B",
                           why="Pseudopotenziale empty-core (Ashcroft) per atomo: servono r_c e la valenza; solo qualitativo.")
     if "tb" in data and tetra:
-        out["tb"] = dict(ok=True, level="A", why=f"Tight-binding sp3s* di Vogl et al. per {data['tb']}.")
+        ventry = load_json("tb_vogl_1983.json")["materials"].get(data["tb"], {})
+        out["tb"] = dict(ok=True, level="A", why=f"Tight-binding sp3s* di Vogl et al. per {data['tb']}."
+                         + (f" ⚠ {ventry['warning']}" if ventry.get("warning") else ""),
+                         unverified=not ventry.get("verified", True))
     else:
         nist = nist_levels()
         missing = sorted({s for s in crystal.species if s not in nist or nist[s]["eps_p_eV"] is None},
@@ -600,7 +669,8 @@ def solvers_for(crystal, sym=None, match=None):
                              why="k.p in un k0 qualsiasi dalle autofunzioni del pseudopotenziale.")
     # predefinito: il piu' accurato fra quelli che funzionano senza dati da inserire
     order = ["kane", "tb", "epm", "nfe", "free"]
-    default = next((s for s in order if out[s]["ok"] and out[s]["level"] == "A"), "nfe")
+    default = next((s for s in order if out[s]["ok"] and out[s]["level"] == "A" and not out[s].get("unverified")),
+                   "nfe")
     return out, default
 
 

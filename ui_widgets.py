@@ -144,9 +144,24 @@ def _apply_role(w, role):
 
 
 def themed(w, role):
+    if len(_THEMED) > 400 and len(_THEMED) % 200 == 0:
+        _prune_themed()
     _THEMED.append((w, role))
     _apply_role(w, role)
     return w
+
+
+def _prune_themed():
+    """Toglie dalla lista i widget distrutti (riquadri ricreati a ogni cambio di materiale):
+    senza questo la lista cresce di continuo durante l'uso."""
+    alive = []
+    for w, role in _THEMED:
+        try:
+            if w.winfo_exists():
+                alive.append((w, role))
+        except tk.TclError:
+            pass
+    _THEMED[:] = alive
 
 
 _MINUS = str.maketrans({"\u2212": "-", "\u2013": "-", "\u2014": "-", "\u2012": "-", "\u00a0": None,

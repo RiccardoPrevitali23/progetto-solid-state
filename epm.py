@@ -133,6 +133,20 @@ class EmptyCore:
 # ---------------------------------------------------------------------------
 # Modello a onde piane
 # ---------------------------------------------------------------------------
+MAX_PW = 1500        # oltre, ogni punto k richiede di diagonalizzare una matrice troppo grande
+
+
+def npw_estimate(prim, ecut):
+    """Numero di onde piane con |k+G|^2 C <= ecut: volume della sfera / volume della cella reciproca."""
+    gmax = np.sqrt(ecut / C0A)
+    return prim.volume * gmax**3 / (6 * np.pi**2)
+
+
+def ecut_for_npw(prim, n):
+    """E_cut [eV] che da' circa n onde piane in questa cella."""
+    return C0A * (6 * np.pi**2 * n / prim.volume)**(2 / 3)
+
+
 class PlaneWaves:
     def __init__(self, prim, potential, ecut=None, n_electrons=None):
         """prim: Crystal primitivo; ecut: energia cinetica massima delle onde piane [eV]."""
@@ -155,11 +169,23 @@ class PlaneWaves:
                         for j in range(-nmax[1], nmax[1] + 1) for k in range(-nmax[2], nmax[2] + 1)])
         G = idx @ self.B
         keep = np.sum(G**2, axis=1) <= gmax**2 + 1e-9
+        n = int(keep.sum())
+        if n > MAX_PW:
+            raise ValueError(
+                f"Con E_cut = {self.ecut:.0f} eV servirebbero {n} onde piane (limite {MAX_PW}: in ogni punto k "
+                f"andrebbe diagonalizzata una matrice {n}×{n}). La cella primitiva ha {len(self.prim.species)} "
+                f"atomi: abbassa E_cut a {ecut_for_npw(self.prim, MAX_PW):.0f} eV o meno. Con celle così grandi "
+                "un pseudopotenziale per atomo resta comunque solo qualitativo.")
         self.G = G[keep]
         self.Gidx = idx[keep]
-        dG = (self.G[:, None, :] - self.G[None, :, :]).reshape(-1, 3)
-        # V dipende solo da G - G': calcolo una volta per tutte le coppie
-        self.Vmat = self.pot.V(dG, self.prim).reshape(len(self.G), len(self.G))
+        # V dipende solo da G - G': lo si calcola sulle differenze DISTINTE (poche migliaia) e poi lo si
+        # distribuisce sulla matrice, invece di costruire tensori n^2 x (atomi)
+        D = (self.Gidx[:, None, :] - self.Gidx[None, :, :]).reshape(-1, 3)
+        span = 2 * np.array(nmax) + 1
+        key = ((D[:, 0] + span[0]) * (2 * span[1] + 1) + (D[:, 1] + span[1])) * (2 * span[2] + 1) + (D[:, 2] + span[2])
+        uk, first, inv = np.unique(key, return_index=True, return_inverse=True)
+        Vu = self.pot.V(D[first] @ self.B, self.prim)
+        self.Vmat = Vu[inv].reshape(n, n)
 
     @property
     def n_pw(self):

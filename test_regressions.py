@@ -1,0 +1,224 @@
+"""Test di regressione per i bug del report di verifica del 28/11/2026 (commit ec53d07).
+Avvio:  python test_regressions.py"""
+
+import os
+import tempfile
+
+import numpy as np
+
+import crystal as C
+import epm
+import kp_core as K
+import kp_general as KP
+import tb as TB
+
+MATS = {m["name"]: m for m in C.materials()}
+
+
+def mat(name):
+    return C.build_material(MATS[name])
+
+
+def write_cif(text):
+    p = os.path.join(tempfile.mkdtemp(), "t.cif")
+    with open(p, "w") as fh:
+        fh.write(text)
+    return p
+
+
+CELL = """_cell_length_a {a}
+_cell_length_b {a}
+_cell_length_c {a}
+_cell_angle_alpha 90
+_cell_angle_beta 90
+_cell_angle_gamma 90
+"""
+
+
+def test_bug02_hexagonal_4_decimals():
+    """Wurtzite con 1/3 scritto 0.3333: spglib e seekpath devono vedere lo stesso reticolo esagonale."""
+    lat = C.lattice_from_params(3.25, 3.25, 5.21, 90, 90, 120)
+    fr = [[0.3333, 0.6667, 0.0], [0.6667, 0.3333, 0.5], [0.3333, 0.6667, 0.382], [0.6667, 0.3333, 0.882]]
+    cr = C.Crystal(lat, ["Zn", "Zn", "O", "O"], fr)
+    assert cr.symmetry()["number"] == 186
+    assert cr.standard()["bravais"].startswith("hP")
+
+
+def test_bug03_dedupe_keeps_different_elements():
+    sp, fr = C._dedupe(["Si", "Ge", "Si"], np.array([[0, 0, 0], [0, 0, 0], [1, 0, 0]]))
+    assert sp == ["Si", "Ge"]
+
+
+def test_bug03_disordered_cif_rejected():
+    cif = "data_x\n" + CELL.format(a=3.9) + """_symmetry_space_group_name_H-M 'P m -3 m'
+loop_
+_atom_site_label
+_atom_site_type_symbol
+_atom_site_fract_x
+_atom_site_fract_y
+_atom_site_fract_z
+_atom_site_occupancy
+Sr1 Sr 0.5 0.5 0.5 0.6
+La1 La 0.5 0.5 0.5 0.4
+Ti1 Ti 0 0 0 1
+O1 O 0.5 0 0 1
+"""
+    try:
+        C.from_cif(write_cif(cif))
+    except C.CrystalError as e:
+        assert "disordine chimico" in str(e)
+    else:
+        raise AssertionError("CIF disordinato accettato")
+
+
+def test_bug05_plane_wave_limit():
+    cr = mat("Silicio")
+    big = C.Crystal(cr.lattice * 4, cr.species, cr.frac)           # cella 64 volte piu' grande
+    prim = big                                                    # basta il volume
+    try:
+        epm.PlaneWaves(prim, epm.NearlyFree(-1.0), 140.0, 8)
+    except ValueError as e:
+        assert "onde piane" in str(e)
+    else:
+        raise AssertionError("nessun limite sulle onde piane")
+    e = epm.ecut_for_npw(prim, 400)
+    m = epm.PlaneWaves(prim, epm.NearlyFree(-1.0), e, 8)
+    assert 300 < m.n_pw < 500
+
+
+def test_bug05_same_potential():
+    """La costruzione di V sulle differenze distinte da' la stessa matrice di quella diretta."""
+    pr = mat("GaAs").standard()["primitive"]
+    m = epm.PlaneWaves(pr, epm.NearlyFree(-1.0), 60.0, 8)
+    dG = (m.G[:, None, :] - m.G[None, :, :]).reshape(-1, 3)
+    V = m.pot.V(dG, pr).reshape(m.n_pw, m.n_pw)
+    assert np.allclose(V, m.Vmat)
+
+
+def test_bug06_harrison_no_fake_orbital():
+    pr = mat("Alluminio").standard()["primitive"]
+    model = TB.harrison_model(pr, {"Al": (-7.83, -2.78)}, 3)       # valori di prova, non dati
+    E = model.solve(np.zeros((1, 3)))
+    assert model.norb == 4 and E.max() < 100
+
+
+def test_bug07_rhombohedral_setting():
+    cr = C.from_spacegroup("R -3 m:R", {"a": 4.76, "c": 12.99}, [("Bi", [0.4, 0.4, 0.4])])
+    assert cr.symmetry()["number"] == 166
+
+
+def test_bug08_kane_from_epm():
+    data = C.load_json("epm_cohen_bergstresser_1966.json")["materials"]
+    for name, ok in (("GaAs", True), ("Stagno grigio (alfa-Sn)", False)):
+        m = MATS[name]
+        cr = C.build_material(m)
+        pr = cr.standard()["primitive"]
+        model = epm.model_for(pr, "epm", C.material_card(cr), data_epm=data[m["data"]["epm"]])
+        try:
+            k = KP.gamma_kane_params(model, 4)
+            assert ok and abs(k["Eg"] - 1.417) < 0.01 and k["Ep"] > 10
+        except ValueError as e:
+            assert not ok and "invertita" in str(e)
+
+
+def test_bug09_neighbors_per_atom():
+    pr = mat("Titanato di stronzio").standard()["primitive"]
+    pairs, _ = TB.neighbors(pr)
+    sr = pr.species.index("Sr")
+    assert any(i == sr for i, j, d in pairs)                      # Sr ha i suoi vicini O
+    ti = pr.species.index("Ti")
+    assert not any({i, j} == {sr, ti} for i, j, d in pairs)       # ma non e' legato a Ti
+
+
+def test_bug11_cif_number_only():
+    cif = "data_x\n" + CELL.format(a=5.64) + """_symmetry_Int_Tables_number 225
+loop_
+_atom_site_label
+_atom_site_type_symbol
+_atom_site_fract_x
+_atom_site_fract_y
+_atom_site_fract_z
+Na1 Na 0 0 0
+Cl1 Cl 0.5 0.5 0.5
+"""
+    c = C.from_cif(write_cif(cif))
+    assert len(c.species) == 8 and c.symmetry()["number"] == 225
+
+
+def _bz_volume(verts, faces):
+    v = 0.0
+    for f in faces:
+        p = verts[f]
+        for i in range(1, len(p) - 1):
+            v += abs(np.linalg.det(np.array([p[0], p[i], p[i + 1]]))) / 6
+    return v
+
+
+def test_bug11_brillouin_zone_oblique():
+    lat = C.lattice_from_params(3.0, 3.2, 30.0, 90, 115, 90)       # c/a = 10, beta = 115 gradi
+    rec = C.Crystal(lat, ["Si"], [[0, 0, 0]]).reciprocal()
+    verts, faces = C.brillouin_zone(rec)
+    assert abs(_bz_volume(verts, faces) / abs(np.linalg.det(rec)) - 1) < 1e-6
+    G = np.array([i * rec[0] + j * rec[1] + k * rec[2] for i in range(-3, 4) for j in range(-3, 4)
+                  for k in range(-3, 4) if (i, j, k) != (0, 0, 0)])
+    for v in verts:                                               # Wigner-Seitz: nessun G piu' vicino di Gamma
+        assert np.all(np.linalg.norm(v - G, axis=1) >= np.linalg.norm(v) - 1e-6)
+
+
+def test_bug11_database_volume():
+    m = MATS["GaAs"]
+    p = dict(m["params"])
+    p["a"] *= 1.33                                                # volume +135%
+    cr = C.from_prototype(C.prototypes()[m["prototype"]], m["species"], p)
+    card = C.material_card(cr)
+    assert card["database"]["status"] == "volume_diverso"
+    assert all(v["level"] != "A" for v in card["solvers"].values())
+
+
+def test_bug12_znte_default_not_vogl():
+    card = C.material_card(mat("ZnTe"))
+    assert card["default_solver"] != "tb" and "⚠" in card["solvers"]["tb"]["why"]
+
+
+def test_bug13_zero_gap():
+    for f in (lambda: K.masses_slide(0.0, 0.34, 28.8), lambda: K.bands_slide(np.array([0.1]), 0.0, 0.34, 28.8)):
+        try:
+            f()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("E_G = 0 accettato")
+
+
+def test_bug14_lowdin_quasi_degenerate():
+    E = np.array([0.0, 1.0, 1.0 + 1e-6])
+    P = np.ones((3, 3, 3)) * 0.1
+    try:
+        KP.lowdin(E, P, [0, 1], np.zeros((1, 3)))
+    except ValueError as e:
+        assert "Löwdin" in str(e)
+    else:
+        raise AssertionError("denominatore quasi nullo non segnalato")
+
+
+def test_bug14_deuterium():
+    cif = "data_x\n" + CELL.format(a=5.0) + """_symmetry_space_group_name_H-M 'P 1'
+loop_
+_atom_site_label
+_atom_site_type_symbol
+_atom_site_fract_x
+_atom_site_fract_y
+_atom_site_fract_z
+D1 D 0 0 0
+Li1 Li 0.5 0.5 0.5
+"""
+    c = C.from_cif(write_cif(cif))
+    assert "H" in c.species and "deuterio" not in str(c.meta) or "idrogeno" in c.meta.get("warning", "")
+
+
+if __name__ == "__main__":
+    tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
+    for t in tests:
+        t()
+        print("ok  ", t.__name__)
+    print(f"{len(tests)} test superati")

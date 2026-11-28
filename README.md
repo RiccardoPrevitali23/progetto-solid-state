@@ -28,7 +28,7 @@ Le dipendenze sono `numpy`, `matplotlib`, `spglib`, `seekpath`, `gemmi` e `sv-tt
 
 I launcher usano `.venv` se esiste e, se manca qualcosa, installano i requisiti.
 
-**Test:** `python test_kp.py`, `python test_crystal.py`, `python test_engine.py`, `python test_phonons.py`.
+**Test:** `python test_kp.py`, `python test_crystal.py`, `python test_engine.py`, `python test_phonons.py`, `python test_regressions.py`.
 
 ## Windows: installazione e avvio passo per passo
 
@@ -126,7 +126,11 @@ Si può salvare e ricaricare l'intera configurazione in JSON. Il tema chiaro o s
 - Il pseudopotenziale locale di Cohen–Bergstresser dà E_P ≈ 18 eV per il GaAs, contro 28.8 eV di Vurgaftman.
 - Il tight-binding di Vogl non riproduce alcuni livelli profondi in X della loro Tabella 2 (fino a 0.6 eV).
 - Tight-binding di livello B: le energie atomiche ε_s, ε_p sono gli autovalori LDA del NIST, più superficiali dei valori Hartree-Fock con cui Harrison calibrò i suoi coefficienti. È una variante qualitativa, e con la base sp³ minima il Si risulta con il minimo della conduzione in L. Il NIST riporta solo gli orbitali occupati, quindi per i gruppi 1, 2 e 12 ε_p va inserito a mano.
-- Pseudopotenziale di livello B: i raggi r_c dell'empty-core vanno inseriti a mano da una fonte.
+- Pseudopotenziale di livello B: i raggi r_c dell'empty-core vanno inseriti a mano da una fonte. Senza pseudopotenziale (né A né B completo) il passo 3 non si può fare e lo spiega.
+- Onde piane: al massimo 1500 per cella. Per i CIF con molti atomi l'E_cut predefinito dei modelli B e C dà circa 400 onde piane.
+- CIF con disordine (più elementi sullo stesso sito, o lo stesso atomo su posizioni alternative) vengono rifiutati con il motivo: l'app lavora con cristalli ordinati. Deuterio e trizio sono trattati come idrogeno.
+- Tight-binding di Vogl per ZnTe: con i parametri come stampati il fondo della conduzione in Γ esce a 4.05 eV (2.28 eV con il pseudopotenziale). È segnato «da verificare» e non è il modello predefinito.
+- Struttura uguale a un materiale del database ma con volume per atomo diverso di oltre il 5%: i parametri di letteratura non vengono usati (niente livello A).
 - Fononi: modello armonico. Keating riproduce le costanti elastiche (e quindi le velocità del suono e Θ_D) ma dà i rami TA di bordo zona fino a quasi il doppio del valore misurato e gli ottici più alti del 5–20%. Lo splitting LO–TO è esatto in Γ e smorzato lontano da Γ (non è un modello a ioni rigidi completo). Con le sole molle centrali alcuni cristalli (grafite, rutilo, β-Sn) hanno modi a frequenza nulla: l'app lo segnala.
 
 ## Fonti dei dati
@@ -161,4 +165,4 @@ Software usato: spglib (A. Togo et al.), seekpath (Y. Hinuma et al., Comput. Mat
 | `kp_core.py` | Kane 8×8, formule delle slide, superfici e DOS |
 | `phonons.py` | matrice dinamica, Keating, molle centrali, LO–TO, velocità di gruppo, PHDOS, Debye ed Einstein |
 | `data/` | prototipi, materiali e parametri, con le fonti |
-| `test_*.py` | test |
+| `test_*.py` | test; `test_regressions.py` contiene un caso per ogni bug del report di verifica del 28/11/2026 |

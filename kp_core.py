@@ -135,6 +135,7 @@ def remote_params_at(mat, Eg, Delta, Ep, renormalize):
     """Parametri 8x8+remote per gap/Delta/Ep correnti, con i termini remoti
     del materiale mat. Se si usa la rinormalizzazione, la differenza fra Ep
     rinormalizzato e Ep di letteratura viene mantenuta come offset."""
+    _check_gap(Eg)
     terms, Ep_ref = remote_terms(mat, renormalize)
     return dict(Eg=Eg, Delta=Delta, Ep=Ep + (Ep_ref - mat["Ep"]), **terms)
 
@@ -182,7 +183,13 @@ def bands_by_name(E):
 # --------------------------------------------------------------------------
 # Modello delle slide (Lecture 05d, p. 41) - isotropo e parabolico
 # --------------------------------------------------------------------------
+def _check_gap(Eg):
+    if Eg <= 0:
+        raise ValueError("E_G deve essere > 0: le formule delle slide hanno E_G al denominatore.")
+
+
 def bands_slide(k, Eg, Delta, Ep):
+    _check_gap(Eg)
     k2 = np.asarray(k)**2
     P2 = C0 * Ep  # P^2 = hbar^2 Ep / (2 m0)
     return {

@@ -39,6 +39,7 @@ BUILDER_TEXT = {
 EXAMPLES = {"manual": "Cloruro di sodio", "sg": "Rutilo"}
 DB_CHIP = {"presente": ("✔ presente nel database", "#2e7d32"),
            "composizione_presente": ("⚠ composizione nel database, struttura diversa", "#b26a00"),
+           "volume_diverso": ("⚠ struttura nel database, volume diverso", "#b26a00"),
            "assente": ("○ non presente nel database", "#5f6b7a")}
 EL_TYPE = {"metal": "metallo", "semiconductor": "semiconduttore", "insulator": "isolante",
            "semimetal": "semimetallo"}
@@ -66,6 +67,19 @@ def _element(s):
     if s not in C.Z_OF:
         raise ValueError(f"Elemento sconosciuto: '{s}'. Usa il simbolo chimico (es. Ga, As, O).")
     return s
+
+
+def _coord_text(x):
+    """Coordinata frazionaria per l'editor: frazione esatta se lo e' (1/3, 3/8, ...), altrimenti 6 decimali.
+    Con 4 decimali 1/3 diventava 0.3333 (errore 3e-5) e la cella esagonale perdeva la simmetria."""
+    x = float(x) % 1.0
+    if abs(x - 1) < 1e-6:
+        x = 0.0
+    for n in (1, 2, 3, 4, 6, 8, 12, 16, 24):
+        k = round(x * n)
+        if abs(x - k / n) < 2e-6:
+            return "0" if k == 0 else (f"{k}/{n}" if n > 1 else str(k))
+    return f"{x:.6f}".rstrip("0").rstrip(".")
 
 
 class Step1Mixin:
@@ -257,7 +271,8 @@ class Step1Mixin:
         return p
 
     def _basis_list(self):
-        return [(el, [float(x), float(y), float(z)]) for el, x, y, z in self.basis.rows()]
+        num = lambda v: float(Fraction(clean_number(v))) if "/" in str(v) else float(clean_number(v))
+        return [(el, [num(x), num(y), num(z)]) for el, x, y, z in self.basis.rows()]
 
     def apply_manual(self):
         try:
@@ -299,7 +314,7 @@ class Step1Mixin:
         for k, v in zip(("a", "b", "c", "alpha", "beta", "gamma"), (a, b, c, al, be, ga)):
             self.cell_vars[k][0].set(f"{v:.4f}".rstrip("0").rstrip("."))
         sym = cr.symmetry()
-        fmt = lambda f: [f"{x:.4f}".rstrip("0").rstrip(".") or "0" for x in np.mod(f, 1.0)]
+        fmt = lambda f: [_coord_text(x) for x in np.mod(f, 1.0)]
         seen, asym = set(), []
         for s, f, eq in zip(cr.species, cr.frac, sym["equivalent"]):
             if eq not in seen:

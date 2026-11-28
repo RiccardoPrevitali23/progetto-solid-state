@@ -247,6 +247,9 @@ class Step2Mixin:
         if key == "epm" and lvl == "A":
             a = (4 * self.std["primitive"].volume)**(1 / 3)
             self.s_ecut.set(round(21 * epm.C0A * (2 * np.pi / a)**2))
+        elif key in ("epm", "nfe", "free"):
+            # celle grandi (CIF con decine di atomi): E_cut predefinito tale da avere ~400 onde piane
+            self.s_ecut.set(round(min(140.0, epm.ecut_for_npw(self.std["primitive"], 400))))
         n_val = self.card.get("n_valence_primitive")
         self.s_nb.set(max(8, (n_val or 8) // 2 + 6))
         self.conv_lbl.configure(text="")
@@ -458,6 +461,10 @@ class Step2Mixin:
         if not self.card:
             return
         key = self.solver.get()
+        if key == "tb":
+            self.conv_lbl.configure(text="La convergenza in E_cut riguarda solo i modelli a onde piane: il "
+                                         "tight-binding ha una base fissa di orbitali.")
+            return
         cr = self.crystal
         par = self._gather()
 

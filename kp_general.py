@@ -77,6 +77,9 @@ def lowdin(E, P, block, qs, remote=True):
         Ebar = 0.5 * (EA[:, None] + EA[None, :])        # (nA, nA)
         # sum_m (q.p_nm)(q.p_mn') / (Ebar_nn' - E_m)
         denom = Ebar[:, :, None] - ER[None, None, :]
+        if remote and np.min(np.abs(denom)) < 1e-4:
+            raise ValueError("Una banda fuori dal gruppo è quasi degenere con il gruppo in k0 (|E_n − E_m| < 0.1 meV): "
+                             "la partizione di Löwdin non vale. Includi quella banda nel gruppo.")
         second = np.einsum("nm,km,nkm->nk", qp_AR, qp_AR.conj(), 1.0 / denom)
         H = np.diag(EA + C0A * (q @ q)) + 2 * C0A * qp_AA + (2 * C0A)**2 * second * remote
         H = 0.5 * (H + H.conj().T)
@@ -122,11 +125,28 @@ def gamma_kane_params(model, n_valence_bands):
     trip = degenerate_set(E, v_top, 1e-3)
     if len(trip) != 3:
         raise ValueError("In Gamma la cima della valenza non e' una tripletta p: struttura non adatta al Kane.")
-    c = n_valence_bands
-    while len(degenerate_set(E, c, 1e-3)) != 1:
-        c += len(degenerate_set(E, c, 1e-3))
-        if c >= len(E):
-            raise ValueError("Nessuno stato s non degenere in conduzione.")
-    Ep = 4 * C0A * sum(abs(P[0, c, v])**2 for v in trip)
+    # Stato s: il primo stato NON degenere sopra la tripletta che si accoppia con essa (p_x != 0).
+    # Si scorre gruppo per gruppo (ogni gruppo degenere si salta per intero).
+    def coupling(c):
+        return 4 * C0A * sum(abs(P[0, c, v])**2 for v in trip)
+
+    c = max(trip) + 1
+    while c < len(E):
+        g = degenerate_set(E, c, 1e-3)
+        if len(g) == 1 and coupling(c) > 1e-3:
+            break
+        c = max(g) + 1
+    else:
+        c = None
+    # gap invertita (alfa-Sn, HgTe): lo stato s accoppiato sta SOTTO la tripletta p
+    below = [i for i in range(min(trip) - 1, -1, -1)
+             if len(degenerate_set(E, i, 1e-3)) == 1 and coupling(i) > 1e-3]
+    if below and (c is None or E[min(trip)] - E[below[0]] < E[c] - E[max(trip)]):
+        raise ValueError(f"Gap invertita: lo stato s accoppiato alla tripletta p sta {E[max(trip)] - E[below[0]]:.2f} eV "
+                         "SOTTO la cima della valenza (come nell'α-Sn, un semimetallo). Il modello di Kane delle "
+                         "slide assume E_G > 0, quindi qui E_G ed E_P non hanno il significato del passo 4.")
+    if c is None:
+        raise ValueError("Nessuno stato s non degenere accoppiato alla tripletta p in conduzione.")
+    Ep = coupling(c)
     return dict(Eg=E[c] - E[v_top], Ep=Ep, s_index=c, p_indices=trip,
                 s_is_lowest=(c == n_valence_bands), E=E)

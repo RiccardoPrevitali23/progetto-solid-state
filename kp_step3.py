@@ -150,9 +150,9 @@ class Step3Mixin:
         self.cb_dir.configure(values=dirs)
         if self.dir_var.get() not in dirs:
             self.dir_var.set(dirs[1] if len(dirs) > 1 else "[100]")
-        self._kp_visited = True
+        if self._k0_changed():
+            self._kp_visited = True
         self._refresh_stepper()
-        self._k0_changed()
 
     def _set_k0(self, p):
         self.k0_name = nice(p) if p != "dal grafico" else p
@@ -167,18 +167,43 @@ class Step3Mixin:
                 return np.array(c) @ self.std["primitive"].reciprocal()
         return np.zeros(3)
 
+    def _kp_unavailable(self, text):
+        """Il passo 3 non si puo' fare con il modello attuale: spiegazione al posto dei risultati."""
+        self._kp_EP = None
+        fig = fresh(self.fig_kp)
+        fig.text(0.5, 0.55, "k·p non disponibile con il modello attuale", ha="center", fontsize=13, color=PAL["fg"],
+                 weight="bold")
+        fig.text(0.5, 0.47, "Il motivo e cosa fare sono scritti qui sotto.", ha="center", fontsize=10,
+                 color=PAL["muted"])
+        self.cv_kp.draw_idle()
+        for w in self.kp_res.winfo_children():
+            w.destroy()
+        ttk.Label(self.kp_res, text="⚠ " + text, style="Warn.TLabel", wraplength=1000,
+                  justify="left").pack(anchor="w")
+        self.status("⚠ Passo 3: " + text)
+
     def _k0_changed(self):
         try:
             model = self._pw_model()
         except Exception as e:
-            self.error("k·p generale", e)
-            return
+            lvl = self.card["solvers"]["epm"]["level"]
+            self._kp_unavailable(
+                "Il passo 3 calcola p_nm = Σ_G c*_nG c_mG ħ(k0+G) dalle autofunzioni a onde piane, quindi serve il "
+                "pseudopotenziale. " + (f"Per questo cristallo i form factor di livello A non ci sono e il modello "
+                                        f"empty-core (livello B) è incompleto. {e} Poi torna qui."
+                                        if lvl != "A" else f"Errore nel costruirlo: {e}"))
+            return False
         for lab, b in self._k0_buttons.items():
             b.configure(style="Accent.TButton" if lab == self.k0_name else "TButton")
         k0 = self._k0()
         E, P = KP.momentum_matrix(model, k0)
-        self._kp_EP = (E, P, k0)
         nv = (model.n_electrons or 0) // 2
+        if nv and len(E) <= nv:
+            self._kp_unavailable(
+                f"Il modello ha solo {len(E)} onde piane (E_cut = {model.ecut:.0f} eV), meno delle {nv} bande di "
+                "valenza più una di conduzione che servono: alza E_cut al passo 2 e ricalcola le bande.")
+            return False
+        self._kp_EP = (E, P, k0)
         self._kp_nv = nv
         ref = E[nv - 1] if nv else 0.0
         nshow = min(len(E), max(12, nv + 6))
@@ -223,6 +248,7 @@ class Step3Mixin:
             except ValueError as e:
                 self._kane_epm = {"error": str(e)}
         self._kp_mode_changed()
+        return True
 
     def _kp_mode_changed(self):
         single = self.kp_mode.get() == "single"

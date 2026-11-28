@@ -454,6 +454,11 @@ class App(Step1Mixin, Step2Mixin, Step3Mixin, tk.Tk):
         vals = {k: val(k) for k in self.kane_vars}
         if None in (vals["Eg0"], vals["Delta"], vals["Ep"]):
             return None
+        if vals["Eg0"] <= 0:
+            raise ValueError("E_G deve essere > 0: con E_G ≤ 0 (gap nulla o invertita, come nell'α-Sn) le formule "
+                             "delle slide divergono e il modello di Kane del passo 4 non si applica.")
+        if vals["Delta"] < 0 or vals["Ep"] < 0:
+            raise ValueError("Δ ed E_P non possono essere negativi (E_P = 2|⟨S|p_x|X⟩|²/m0 ≥ 0).")
         if not self.card or not C.is_tetrahedral_fcc(self.crystal):
             return None
         a_nm = (4 * self.std["primitive"].volume)**(1 / 3) / 10
@@ -475,8 +480,11 @@ class App(Step1Mixin, Step2Mixin, Step3Mixin, tk.Tk):
             self._kane_set = self._kane_strings()
         try:
             ctx = self.kane_context()
-        except ValueError:
-            self.status("⚠ Parametri di Kane non validi: usa numeri.")
+        except ValueError as e:
+            msg = str(e) if "E_G" in str(e) or "Δ" in str(e) else "Parametri di Kane non validi: usa numeri."
+            self.status("⚠ " + msg)
+            self.step4.set_context(None, msg, can_fetch=False)
+            self._update_kane_chip(None)
             return
         self._update_kane_chip(ctx)
         if not self.crystal or not C.is_tetrahedral_fcc(self.crystal):

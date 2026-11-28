@@ -232,6 +232,10 @@ class Step4:
         if not self.ctx:
             return
         Eg, D, Ep = self.current()
+        if Eg <= 0:
+            self.banner.set(f"Con questi parametri a T = {self.s_T.get():.0f} K la legge di Varshni dà E_G = {Eg:.3f} eV ≤ 0: "
+                            "il modello di Kane non si applica. Abbassa la temperatura.")
+            return
         params = self.params()
         kunit = 2 * np.pi / self.ctx["a_nm"]
         kmax = self.s_k.get() * kunit
@@ -366,7 +370,14 @@ class Step4:
         R = self._ray
         emax = min(0.3, 0.98 * R.eps_max)
         if emax <= 0:
-            self.t_mdos0.set("—", "Banda senza energie disponibili nel dominio di calcolo.")
+            fresh(self.fig3)                 # niente grafici del materiale o della banda precedente
+            self.fig3.text(0.5, 0.5, f"{K.BAND_NAMES[band]}: nessuna energia disponibile nel dominio di calcolo "
+                                     f"con il modello «{model_name}».\nScegli un'altra banda o attiva le bande remote.",
+                           ha="center", va="center", color=PAL["muted"], fontsize=10)
+            self.canvas3.draw_idle()
+            for t in (self.t_mdos0, self.t_mdos, self.t_anis):
+                t.set("—", "")
+            self.t_iso_model.set(model_name)
             return
         eps = min(self.s_eps.get() / 1000, emax)
         kk = R.k_at(eps)
