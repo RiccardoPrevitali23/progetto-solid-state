@@ -17,23 +17,60 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-**Windows.** Installa Python da python.org (spunta *Add Python to PATH*), poi nella cartella:
-```
-python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
-```
+**Windows.** Vedi la sezione [Windows: installazione e avvio passo per passo](#windows-installazione-e-avvio-passo-per-passo).
 
 Le dipendenze sono `numpy`, `matplotlib`, `spglib`, `seekpath`, `gemmi` e `sv-ttk`. Hanno tutte wheel per Python 3.13 su macOS arm64 e Windows.
 
 ## Avvio
 
 - **macOS:** doppio clic su `avvia_mac.command` (la prima volta: Impostazioni di Sistema → Privacy e sicurezza → *Apri comunque*), oppure `python kp_app.py` con l'ambiente attivo.
-- **Windows:** doppio clic su `avvia_windows.bat`.
+- **Windows:** doppio clic su `avvia_windows.bat`, oppure i comandi della [sezione Windows](#windows-installazione-e-avvio-passo-per-passo).
 
 I launcher usano `.venv` se esiste e, se manca qualcosa, installano i requisiti.
 
 **Test:** `python test_kp.py`, `python test_crystal.py`, `python test_engine.py`.
+
+## Windows: installazione e avvio passo per passo
+
+**1. Programmi da installare (una volta sola)**
+- **Python 3.11, 3.12 o 3.13** da [python.org/downloads](https://www.python.org/downloads/). Nella prima schermata dell'installer spunta **«Add python.exe to PATH»**. Tkinter è incluso.
+- **Git** da [git-scm.com/download/win](https://git-scm.com/download/win) (opzioni predefinite). Serve solo per scaricare e aggiornare l'app; se non lo vuoi, vedi il punto 2b.
+
+**Accesso.** Il repository è privato: il proprietario deve aggiungerti come collaboratore (GitHub → *Settings* → *Collaborators*) e tu devi accettare l'invito. La prima volta che scarichi, Git apre il browser per il login a GitHub.
+
+**2a. Prima volta, con Git.** Apri **PowerShell** (tasto Start → scrivi «PowerShell») e incolla:
+```powershell
+cd ~
+git clone -b progetto-finale https://github.com/RiccardoPrevitali23/progetto-solid-state.git kp-explorer
+cd kp-explorer
+py -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe kp_app.py
+```
+
+**2b. Prima volta, senza Git.** Fatti mandare lo ZIP del ramo `progetto-finale` (su GitHub: scegli il ramo, poi *Code* → *Download ZIP*) ed estrailo, per esempio in `Documenti`. In PowerShell:
+```powershell
+cd "$HOME\Documents\progetto-solid-state-progetto-finale"
+py -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe kp_app.py
+```
+Adatta il percorso dopo `cd` alla cartella dove hai estratto lo ZIP.
+
+**3. Le volte successive**
+```powershell
+cd ~\kp-explorer
+git pull
+.venv\Scripts\python.exe kp_app.py
+```
+In alternativa: doppio clic su `avvia_windows.bat` nella cartella dell'app (crea l'ambiente e installa i requisiti se mancano).
+
+**Problemi frequenti**
+- *«py» non è riconosciuto*: Python non è installato o non è nel PATH. Reinstallalo spuntando «Add python.exe to PATH», chiudi e riapri PowerShell. Se il comando `py` non c'è ma `python` sì, usa `python -m venv .venv`.
+- *Si apre il Microsoft Store quando scrivi `python`*: è un alias di Windows. Usa `py`, oppure disattiva l'alias in Impostazioni → App → Impostazioni app avanzate → Alias di esecuzione delle app.
+- *«git» non è riconosciuto*: installa Git (punto 1) e riapri PowerShell, oppure usa lo ZIP (punto 2b).
+- *Errore di login o «Repository not found» con `git clone`*: non hai ancora accettato l'invito da collaboratore, oppure hai fatto il login con un altro account GitHub.
+- Non serve attivare l'ambiente con `Activate.ps1`: i comandi sopra usano direttamente `.venv\Scripts\python.exe`, così si evita il blocco degli script di PowerShell.
 
 ## Flusso d'uso
 
