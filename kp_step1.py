@@ -15,7 +15,8 @@ import numpy as np
 from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 
 import crystal as C
-from ui_widgets import (LEVEL_CHIP, PAL, Banner, Card, RowEditor, Section, Tile, chip, fresh, themed, tip)
+from ui_widgets import (LEVEL_CHIP, PAL, Banner, Card, RowEditor, Section, Tile, chip, clean_number, fresh, themed,
+                        tip, to_float)
 
 ELEMENT_COLORS = ["#4f7cc9", "#e08a2e", "#3aa76d", "#c4508a", "#8b6fd6", "#c9b33a", "#3a9fb8", "#a65a3a"]
 SOLVER_SHORT = {"kane": "Kane 8×8", "epm": "Pseudopotenziale", "tb": "Tight-binding", "nfe": "Quasi libero",
@@ -49,7 +50,7 @@ def nice(p):
 
 
 def _frac(s):
-    s = s.strip().replace(",", ".")
+    s = clean_number(s)
     if not s:
         raise ValueError("Coordinata mancante.")
     try:
@@ -248,7 +249,7 @@ class Step1Mixin:
         for k, (v, e) in self.cell_vars.items():
             if e.instate(["!disabled"]):
                 try:
-                    p[k] = float(v.get().replace(",", "."))
+                    p[k] = to_float(v.get())
                 except ValueError:
                     raise C.CrystalError(f"Parametro {k} non valido: '{v.get()}'.")
                 if k in "abc" and p[k] <= 0:

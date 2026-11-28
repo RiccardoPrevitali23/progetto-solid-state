@@ -149,6 +149,20 @@ def themed(w, role):
     return w
 
 
+_MINUS = str.maketrans({"\u2212": "-", "\u2013": "-", "\u2014": "-", "\u2012": "-", "\u00a0": None,
+                        " ": None, ",": "."})
+
+
+def clean_number(s):
+    """Testo numerico normalizzato: virgola decimale, meno tipografici (−, –, —) e spazi."""
+    return str(s).strip().translate(_MINUS)
+
+
+def to_float(s):
+    """float() tollerante: accetta '−3,38' copiato da un documento."""
+    return float(clean_number(s))
+
+
 def fresh(fig):
     """Svuota la figura e ne riallinea lo sfondo al tema (gli assi nuovi prendono lo stile dal rcParams)."""
     fig.clear()
@@ -271,6 +285,7 @@ class RowEditor(ttk.Frame):
             tip(ttk.Button(btns, text="🗑 Elimina", command=self.delete),
                 "Elimina le righe selezionate (anche con il tasto Canc).").pack(side="left")
             tip(ttk.Button(btns, text="Svuota", command=self.clear), "Elimina tutte le righe.").pack(side="right")
+        self.msg = ttk.Label(self, style="Warn.TLabel", wraplength=280, justify="left")
         self.tree.bind("<<TreeviewSelect>>", self._load_selected)
         if not fixed_rows:
             self.tree.bind("<Delete>", lambda e: self.delete())
@@ -282,16 +297,23 @@ class RowEditor(ttk.Frame):
             vals[i] = f(vals[i])           # solleva ValueError con messaggio chiaro
         return vals
 
+    def _show_msg(self, text):
+        self.msg.configure(text=text)
+        if text:
+            self.msg.pack(fill="x", pady=(4, 0))
+        else:
+            self.msg.pack_forget()
+
     def _safe_values(self):
         try:
-            return self._values()
+            vals = self._values()
         except ValueError as e:
+            self._show_msg("⚠ " + str(e))
             if self.on_error:
                 self.on_error(str(e))
-            else:
-                from tkinter import messagebox
-                messagebox.showwarning("Valore non valido", str(e))
             return None
+        self._show_msg("")
+        return vals
 
     def _changed(self):
         if self.on_change:
@@ -306,8 +328,7 @@ class RowEditor(ttk.Frame):
     def update_row(self):
         sel = self.tree.selection()
         if not sel:
-            if self.on_error:
-                self.on_error("Seleziona prima la riga da aggiornare.")
+            self._show_msg("⚠ Seleziona prima la riga da aggiornare (clic sulla riga nella tabella).")
             return
         vals = self._safe_values()
         if vals is not None:
@@ -408,7 +429,7 @@ class SliderEntry(ttk.Frame):
 
     def _from_entry(self, _=None):
         try:
-            v = float(self.txt.get().replace(",", "."))
+            v = to_float(self.txt.get())
         except ValueError:
             self.txt.set(self.fmt.format(self.var.get()))
             return

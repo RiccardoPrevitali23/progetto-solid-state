@@ -27,7 +27,8 @@ from kp_step1 import Step1Mixin
 from kp_step2 import Step2Mixin
 from kp_step3 import Step3Mixin
 from kp_step4 import Step4
-from ui_widgets import (LEVEL_CHIP, PAL, ScrollFrame, Section, ToolTip, Worker, chip, make_toolbar, set_theme, tip)
+from ui_widgets import (LEVEL_CHIP, PAL, ScrollFrame, Section, ToolTip, Worker, chip, clean_number, make_toolbar,
+                        set_theme, tip)
 
 try:
     import sv_ttk
@@ -418,7 +419,7 @@ class App(Step1Mixin, Step2Mixin, Step3Mixin, tk.Tk):
 
     def kane_context(self):
         def val(k):
-            s = self.kane_vars[k].get().strip().replace(",", ".")
+            s = clean_number(self.kane_vars[k].get())
             return float(s) if s else None
         vals = {k: val(k) for k in self.kane_vars}
         if None in (vals["Eg0"], vals["Delta"], vals["Ep"]):

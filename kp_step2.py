@@ -18,7 +18,7 @@ import epm
 import tb as TB
 from kp_step1 import nice
 from ui_widgets import (LEVEL_CHIP, LEVEL_TEXT, MODEL_LABEL, MODEL_STYLE, PAL, Banner, RowEditor, Section,
-                        SliderEntry, Tile, band_color, chip, fresh, level_chip, tip)
+                        SliderEntry, Tile, band_color, chip, clean_number, fresh, level_chip, tip, to_float)
 
 CB_DATA = C.load_json("epm_cohen_bergstresser_1966.json")
 VOGL_DATA = C.load_json("tb_vogl_1983.json")
@@ -44,13 +44,13 @@ NONE_CMP = "Nessuno"
 
 
 def _num(s):
-    s = s.strip().replace(",", ".")
+    s = clean_number(s)
     if s == "":
         return ""
     try:
         return f"{float(s):g}"
     except ValueError:
-        raise ValueError(f"Valore non numerico: '{s}'.")
+        raise ValueError(f"Valore non numerico: '{s}'. Usa cifre, il punto o la virgola e il segno meno.")
 
 
 class Step2Mixin:
@@ -282,7 +282,7 @@ class Step2Mixin:
                 if z == "" or rc == "":
                     raise ValueError(f"Pseudopotenziale empty-core: mancano Z o r_c per {el}. Compilali al passo 2, "
                                      "«Parametri del modello» (scegli il pseudopotenziale).")
-                params[el] = (float(z), float(rc))
+                params[el] = (to_float(z), to_float(rc))
             nel = sum(params[s][0] for s in prim.species)
             return epm.PlaneWaves(prim, epm.EmptyCore(params), par["ecut"], int(round(nel)))
         if key == "tb":
@@ -295,7 +295,7 @@ class Step2Mixin:
                 if es == "" or ep == "":
                     raise ValueError(f"Tight-binding: mancano ε_s o ε_p per {el}. Compilali al passo 2, "
                                      "«Parametri del modello» (scegli il tight-binding).")
-                tv[el] = (float(es), float(ep))
+                tv[el] = (to_float(es), to_float(ep))
             return TB.harrison_model(prim, tv, nel)
         pot = epm.NearlyFree(par["V0"]) if key == "nfe" else epm.Free()
         return epm.PlaneWaves(prim, pot, par["ecut"], card.get("n_valence_primitive"))
