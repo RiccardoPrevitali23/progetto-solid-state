@@ -1,0 +1,344 @@
+{
+ "_note": "Dati del passo 5 (fononi). Ogni blocco riporta la fonte. verified = true solo se il valore e' stato controllato su una seconda fonte indipendente (vedi 'check').",
+ "keating": {
+  "source": "R. M. Martin, Phys. Rev. B 1, 4005 (1970), riportati in Phys. Rev. B 30, 6217 (1984), Tab. I (gruppo di A. Zunger)",
+  "convention": "U = (3/16) sum_i sum_j alpha/d^2 (r_ij^2 - d^2)^2 + (3/8) sum_i sum_{j<k} beta/d^2 (r_ij.r_ik + d^2/3)^2 (Keating, Phys. Rev. 145, 637 (1966)): e' la normalizzazione per cui C11 = (alpha+3beta)/a, C12 = (alpha-beta)/a, verificata in test_phonons.py",
+  "check": "Controllati ricalcolando C11 e C12 con le formule di Keating e confrontandoli con le costanti elastiche sperimentali dell'archivio NSM dell'Istituto Ioffe (o di Vurgaftman 2001 per GaP): accordo entro il 10%.",
+  "materials": {
+   "Si": {
+    "alpha": 48.5,
+    "beta_over_alpha": 0.285,
+    "d": 2.352,
+    "verified": true
+   },
+   "Ge": {
+    "alpha": 38.67,
+    "beta_over_alpha": 0.294,
+    "d": 2.45,
+    "verified": true
+   },
+   "C": {
+    "alpha": 129.33,
+    "beta_over_alpha": 0.655,
+    "d": 1.545,
+    "verified": true
+   },
+   "Sn": {
+    "alpha": 25.45,
+    "beta_over_alpha": 0.253,
+    "d": 2.81,
+    "verified": false
+   },
+   "GaAs": {
+    "alpha": 41.19,
+    "beta_over_alpha": 0.217,
+    "d": 2.448,
+    "verified": true
+   },
+   "GaP": {
+    "alpha": 47.32,
+    "beta_over_alpha": 0.221,
+    "d": 2.36,
+    "verified": true
+   },
+   "GaSb": {
+    "alpha": 33.16,
+    "beta_over_alpha": 0.218,
+    "d": 2.64,
+    "verified": true
+   },
+   "InP": {
+    "alpha": 43.04,
+    "beta_over_alpha": 0.145,
+    "d": 2.541,
+    "verified": true
+   },
+   "InAs": {
+    "alpha": 35.18,
+    "beta_over_alpha": 0.156,
+    "d": 2.622,
+    "verified": true
+   },
+   "InSb": {
+    "alpha": 26.61,
+    "beta_over_alpha": 0.161,
+    "d": 2.805,
+    "verified": true
+   },
+   "AlSb": {
+    "alpha": 35.35,
+    "beta_over_alpha": 0.192,
+    "d": 2.656,
+    "verified": false
+   },
+   "AlP": {
+    "alpha": 47.29,
+    "beta_over_alpha": 0.192,
+    "d": 2.367,
+    "verified": false
+   },
+   "AlAs": {
+    "alpha": 43.05,
+    "beta_over_alpha": 0.229,
+    "d": 2.451,
+    "verified": false
+   },
+   "ZnS": {
+    "alpha": 44.92,
+    "beta_over_alpha": 0.107,
+    "d": 2.342,
+    "verified": false
+   },
+   "ZnSe": {
+    "alpha": 35.24,
+    "beta_over_alpha": 0.12,
+    "d": 2.454,
+    "verified": false
+   },
+   "ZnTe": {
+    "alpha": 31.35,
+    "beta_over_alpha": 0.142,
+    "d": 2.637,
+    "verified": false
+   },
+   "CdTe": {
+    "alpha": 29.02,
+    "beta_over_alpha": 0.084,
+    "d": 2.806,
+    "verified": false
+   }
+  }
+ },
+ "lo_to": {
+  "source": "Archivio NSM dell'Istituto Ioffe (pagine 'Mechanical properties, lattice vibrations')",
+  "note": "Frequenze sperimentali TO e LO in Gamma, in THz. Servono per l'intensita' della correzione non analitica: Z*^2/eps_inf = mu (w_LO^2 - w_TO^2) eps0 Omega / e^2.",
+  "materials": {
+   "GaAs": {
+    "nu_TO": 8.02,
+    "nu_LO": 8.55,
+    "ref": "Waugh e Dolling (1963)"
+   },
+   "InP": {
+    "nu_TO": 9.2,
+    "nu_LO": 10.3,
+    "ref": "Suto e Nashizawa (1990)"
+   },
+   "InAs": {
+    "nu_TO": 6.44,
+    "nu_LO": 7.01,
+    "ref": "archivio Ioffe (fonte non indicata)"
+   },
+   "InSb": {
+    "nu_TO": 5.54,
+    "nu_LO": 5.9,
+    "ref": "Price et al. (1971)"
+   }
+  }
+ },
+ "reference_frequencies": {
+  "source": "Archivio NSM dell'Istituto Ioffe; frequenze sperimentali in THz nei punti di alta simmetria",
+  "materials": {
+   "Si": {
+    "ref": "archivio Ioffe",
+    "GAMMA": {
+     "LTO": 15.5
+    },
+    "X": {
+     "TA": 4.5,
+     "LAO": 12.3,
+     "TO": 13.9
+    },
+    "L": {
+     "TA": 3.45,
+     "LA": 11.3,
+     "LO": 12.6,
+     "TO": 14.7
+    }
+   },
+   "Ge": {
+    "ref": "Nilsson e Nelin (1972)",
+    "GAMMA": {
+     "LTO": 9.02
+    },
+    "X": {
+     "TA": 2.385,
+     "LAO": 7.14,
+     "TO": 8.17
+    },
+    "L": {
+     "TA": 1.87,
+     "LA": 6.63,
+     "LO": 7.27,
+     "TO": 8.55
+    }
+   },
+   "C": {
+    "ref": "Solin e Ramdas (1970)",
+    "GAMMA": {
+     "LTO": 39.9
+    },
+    "X": {
+     "TA": 24.2,
+     "LAO": 35.5,
+     "TO": 32.1
+    },
+    "L": {
+     "TA": 16.9,
+     "LA": 30.2,
+     "LO": 37.6,
+     "TO": 36.2
+    }
+   },
+   "GaAs": {
+    "ref": "Waugh e Dolling (1963)",
+    "GAMMA": {
+     "TO": 8.02,
+     "LO": 8.55
+    },
+    "X": {
+     "TA": 2.36,
+     "LA": 6.8,
+     "TO": 7.56,
+     "LO": 7.22
+    },
+    "L": {
+     "TA": 1.86,
+     "LA": 6.26,
+     "TO": 7.84,
+     "LO": 7.15
+    }
+   },
+   "InP": {
+    "ref": "Suto e Nashizawa (1990)",
+    "GAMMA": {
+     "TO": 9.2,
+     "LO": 10.3
+    },
+    "X": {
+     "TA": 2.05,
+     "LA": 5.8,
+     "TO": 9.7,
+     "LO": 9.95
+    },
+    "L": {
+     "TA": 1.65,
+     "LA": 5.0,
+     "TO": 9.5,
+     "LO": 10.2
+    }
+   },
+   "InAs": {
+    "ref": "archivio Ioffe (fonte non indicata)",
+    "GAMMA": {
+     "TO": 6.44,
+     "LO": 7.01
+    },
+    "X": {
+     "TA": 1.7,
+     "LA": 4.94,
+     "TO": 6.47,
+     "LO": 6.2
+    },
+    "L": {
+     "TA": 1.5,
+     "LA": 4.46,
+     "TO": 6.44,
+     "LO": 6.26
+    }
+   },
+   "InSb": {
+    "ref": "Price et al. (1971)",
+    "GAMMA": {
+     "TO": 5.54,
+     "LO": 5.9
+    },
+    "X": {
+     "TA": 1.12,
+     "LA": 4.3,
+     "TO": 5.38,
+     "LO": 4.75
+    },
+    "L": {
+     "TA": 0.98,
+     "LA": 3.81,
+     "TO": 5.31,
+     "LO": 4.82
+    }
+   },
+   "GaSb": {
+    "ref": "archivio Ioffe (fonte non indicata)",
+    "GAMMA": {
+     "LO": 6.87
+    },
+    "X": {
+     "TA": 1.7,
+     "LA": 4.99,
+     "TO": 6.36,
+     "LO": 6.35
+    },
+    "L": {
+     "TA": 1.37,
+     "LA": 4.6,
+     "TO": 6.48,
+     "LO": 6.15
+    }
+   },
+   "GaP": {
+    "ref": "Suto e Nashizawa (1990), T = 4.2 K",
+    "X": {
+     "TA": 3.16,
+     "LA": 7.65,
+     "TO": 10.96,
+     "LO": 11.3
+    }
+   }
+  }
+ },
+ "debye_kittel": {
+  "source": "C. Kittel, Introduction to Solid State Physics, 7a ed., tabella delle temperature di Debye (limite di bassa temperatura), riportata da HyperPhysics",
+  "note": "La fonte non indica l'allotropo di C e di Sn: per C il valore si usa solo per il diamante, per Sn resta 'da verificare'.",
+  "elements": {
+   "C": {
+    "theta": 2230,
+    "verified": true,
+    "only_prototype": "diamond"
+   },
+   "Si": {
+    "theta": 645,
+    "verified": true
+   },
+   "Ge": {
+    "theta": 374,
+    "verified": true
+   },
+   "Sn": {
+    "theta": 200,
+    "verified": false
+   },
+   "Cu": {
+    "theta": 343,
+    "verified": true
+   },
+   "Al": {
+    "theta": 428,
+    "verified": true
+   },
+   "Na": {
+    "theta": 158,
+    "verified": true
+   },
+   "Fe": {
+    "theta": 470,
+    "verified": true
+   },
+   "W": {
+    "theta": 400,
+    "verified": true
+   },
+   "Mg": {
+    "theta": 400,
+    "verified": true
+   }
+  }
+ }
+}
