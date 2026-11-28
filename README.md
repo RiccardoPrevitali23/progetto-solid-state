@@ -28,7 +28,7 @@ Le dipendenze sono `numpy`, `matplotlib`, `spglib`, `seekpath`, `gemmi` e `sv-tt
 
 I launcher usano `.venv` se esiste e, se manca qualcosa, installano i requisiti.
 
-**Test:** `python test_kp.py`, `python test_crystal.py`, `python test_engine.py`.
+**Test:** `python test_kp.py`, `python test_crystal.py`, `python test_engine.py`, `python test_phonons.py`.
 
 ## Windows: installazione e avvio passo per passo
 
@@ -74,7 +74,7 @@ In alternativa: doppio clic su `avvia_windows.bat` nella cartella dell'app (crea
 
 ## Flusso d'uso
 
-La barra in alto mostra i quattro passi: ✓ = fatto, 🔒 = bloccato (il motivo compare passando il mouse). In ogni passo un riquadro azzurro spiega cosa fare.
+La barra in alto mostra i cinque passi: ✓ = fatto, 🔒 = bloccato (il motivo compare passando il mouse). In ogni passo un riquadro azzurro spiega cosa fare.
 
 1. **Cristallo.** Si fissa solo la geometria. Ci sono quattro ingressi:
    - *Materiale dal database*;
@@ -99,6 +99,15 @@ La barra in alto mostra i quattro passi: ✓ = fatto, 🔒 = bloccato (il motivo
    - massa in funzione della gap;
    - superfici isoenergetiche;
    - densità degli stati.
+5. **Fononi** (qualsiasi cristallo; si sblocca appena il cristallo è valido). Il modello ha un livello come al passo 2:
+   - **A · Keating** (diamante e zincoblenda): molle sul legame (α) e sull'angolo (β) con i parametri di Martin (1970). Nei cristalli polari lo splitting LO–TO in Γ si ricava dalle frequenze TO e LO misurate. Le frequenze sperimentali nei punti Γ, X, L sono segnate sul grafico;
+   - **B · molle centrali scalate su Θ_D** (un solo elemento): K₁ è fissata dalla temperatura di Debye sperimentale (Kittel), K₂/K₁ è una scelta;
+   - **C · molle centrali didattiche** (qualsiasi cristallo): senza K₁ le frequenze sono in unità ridotte ν/ν₀.
+
+   Ogni parametro ha la sua fonte; se lo cambi diventa «da verificare» e gli errori compaiono accanto al campo. Le tre schede sono:
+   - *Dispersione fononica*: rami acustici (blu) e ottici (rossi) sullo stesso percorso delle bande, PHDOS accanto, filtro acustici/ottici, unità THz / meV / cm⁻¹, confronto con un set di parametri memorizzato. Un clic sul grafico dà q, ν, ħω e la velocità di gruppo di ogni modo;
+   - *Trasporto*: velocità del suono, regime di temperatura per l'umklapp, ruolo dei rami ottici; per gli elettroni Fröhlich o potenziale di deformazione, metalli (T contro T⁵) e i fononi che servono per la gap indiretta trovata al passo 2. Niente stime di κ o mobilità: mancano Grüneisen e potenziali di deformazione;
+   - *Debye vs Einstein*: C_V(T) normalizzato o in J/(mol·K), cursore di temperatura (anche con un clic sul grafico), scarto percentuale, Debye sugli acustici + Einstein sugli ottici, C_V esatto del modello e g(ν).
 
 Si può salvare e ricaricare l'intera configurazione in JSON. Il tema chiaro o scuro vale anche per i grafici.
 
@@ -118,6 +127,7 @@ Si può salvare e ricaricare l'intera configurazione in JSON. Il tema chiaro o s
 - Il tight-binding di Vogl non riproduce alcuni livelli profondi in X della loro Tabella 2 (fino a 0.6 eV).
 - Tight-binding di livello B: le energie atomiche ε_s, ε_p sono gli autovalori LDA del NIST, più superficiali dei valori Hartree-Fock con cui Harrison calibrò i suoi coefficienti. È una variante qualitativa, e con la base sp³ minima il Si risulta con il minimo della conduzione in L. Il NIST riporta solo gli orbitali occupati, quindi per i gruppi 1, 2 e 12 ε_p va inserito a mano.
 - Pseudopotenziale di livello B: i raggi r_c dell'empty-core vanno inseriti a mano da una fonte.
+- Fononi: modello armonico. Keating riproduce le costanti elastiche (e quindi le velocità del suono e Θ_D) ma dà i rami TA di bordo zona fino a quasi il doppio del valore misurato e gli ottici più alti del 5–20%. Lo splitting LO–TO è esatto in Γ e smorzato lontano da Γ (non è un modello a ioni rigidi completo). Con le sole molle centrali alcuni cristalli (grafite, rutilo, β-Sn) hanno modi a frequenza nulla: l'app lo segnala.
 
 ## Fonti dei dati
 
@@ -128,6 +138,9 @@ Verificati sulle fonti originali:
 - W. A. Harrison, *Tight-binding theory of molecules and solids*, Pure Appl. Chem. **61**, 2161 (1989): coefficienti universali η.
 - M. J. Mehl et al., *The AFLOW Library of Crystallographic Prototypes: Part 1*, Comput. Mater. Sci. **136**, S1 (2017): prototipi. Le posizioni sono verificate da `test_crystal.py` con spglib, a partire dal label.
 - B. A. Foreman, Phys. Rev. B **56**, R12748 (1997): rinormalizzazione di E_P.
+- R. M. Martin, Phys. Rev. B **1**, 4005 (1970), riportati in Phys. Rev. B **30**, 6217 (1984), Tab. I: parametri di Keating α, β. Controllati ricalcolando C11 e C12 con le formule di Keating e confrontandoli con le costanti elastiche sperimentali (archivio NSM dell'Istituto Ioffe): accordo entro il 10%. Restano «da verificare» quelli senza seconda fonte (α-Sn, AlSb, AlP, AlAs, ZnS, ZnSe, ZnTe, CdTe).
+- Archivio NSM dell'Istituto Ioffe (ioffe.ru/SVA/NSM): frequenze dei fononi in Γ, X, L e TO/LO in Γ per Si, Ge, C, GaAs, InP, InAs, InSb, GaSb, GaP, con le fonti originali che riporta.
+- C. Kittel, *Introduction to Solid State Physics*, 7a ed. (tabella riportata da HyperPhysics): temperature di Debye di bassa temperatura per C (diamante), Si, Ge, Sn, Cu, Al, Na, Fe, W, Mg. La fonte non indica l'allotropo di Sn, che resta da verificare.
 - S. Kotochigova, Z. H. Levine, E. L. Shirley, M. D. Stiles, C. W. Clark, *Atomic Reference Data for Electronic Structure Calculations*, NIST Standard Reference Database 141 (doi:10.18434/T4ZP4F); Phys. Rev. A **55**, 191 (1997): autovalori LDA degli orbitali s e p di valenza per 45 elementi.
 
 **Da verificare.** Le costanti reticolari dei preset che non vengono dalle fonti sopra (metalli, ionici, wurtzite, rutilo, grafite, β-Sn) sono segnate ⚠ nell'interfaccia e `params_verified: false` in `data/materials.json`.
@@ -139,12 +152,13 @@ Software usato: spglib (A. Togo et al.), seekpath (Y. Hinuma et al., Comput. Mat
 | File | Contenuto |
 |---|---|
 | `kp_app.py` | finestra: barra dei passi, tema, file, parametri di Kane |
-| `kp_step1.py` … `kp_step4.py` | i quattro passi (cristallo, bande, k·p, modelli delle slide) |
+| `kp_step1.py` … `kp_step5.py` | i cinque passi (cristallo, bande, k·p, modelli delle slide, fononi) |
 | `ui_widgets.py` | componenti dell'interfaccia e tema dei grafici |
 | `crystal.py` | cristallo, simmetria, zona di Brillouin, database, scheda |
 | `epm.py` | onde piane e pseudopotenziali |
 | `kp_general.py` | k·p generale e partizione di Löwdin |
 | `tb.py` | tight-binding di Slater-Koster |
 | `kp_core.py` | Kane 8×8, formule delle slide, superfici e DOS |
+| `phonons.py` | matrice dinamica, Keating, molle centrali, LO–TO, velocità di gruppo, PHDOS, Debye ed Einstein |
 | `data/` | prototipi, materiali e parametri, con le fonti |
 | `test_*.py` | test |
