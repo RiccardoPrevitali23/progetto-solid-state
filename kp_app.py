@@ -133,8 +133,16 @@ class App(Step1Mixin, Step2Mixin, Step3Mixin, tk.Tk):
         self.geometry("1400x900")
         self.minsize(1120, 740)
         self.theme = "light"
+        self._theme_ok, self._tk_note = bool(sv_ttk), ""
         if sv_ttk:
-            sv_ttk.set_theme("light")
+            try:
+                sv_ttk.set_theme("light")
+            except tk.TclError:
+                # es. Python di Apple su macOS: Tk 8.5, mentre sv-ttk richiede Tk 8.6
+                self._theme_ok = False
+                self._tk_note = (f"Tk {self.tk.eval('info patchlevel')} è troppo vecchio per il tema dell'app: aspetto "
+                                 "semplificato e niente tema scuro. Installa Python da python.org (Tk 8.6) e ricrea "
+                                 ".venv (vedi README).")
         set_theme("light")
         self._styles()
         self.crystal = self.material = self.card = self.std = self.bands = self.pw = None
@@ -174,6 +182,9 @@ class App(Step1Mixin, Step2Mixin, Step3Mixin, tk.Tk):
         self._theme_canvases()
         self.show_step(0)
         self.load_preset(self.preset_names.index("GaAs"))
+        if self._tk_note:
+            self.after(800, lambda: self.status("⚠ " + self._tk_note))
+            self.btn_theme.state(["disabled"])
 
     # ================================================================== stile
     def _styles(self):
@@ -195,6 +206,9 @@ class App(Step1Mixin, Step2Mixin, Step3Mixin, tk.Tk):
             sf.canvas.configure(background=PAL["window"])
 
     def toggle_theme(self):
+        if not self._theme_ok:
+            self.status("⚠ " + self._tk_note)
+            return
         self.theme = "dark" if self.theme == "light" else "light"
         if sv_ttk:
             sv_ttk.set_theme(self.theme)
@@ -582,7 +596,17 @@ class App(Step1Mixin, Step2Mixin, Step3Mixin, tk.Tk):
                       bg=PAL["card"], fg=PAL["fg"], font=("TkDefaultFont", 10))
         txt.insert("1.0", HELP)
         txt.config(state="disabled")
+        bar = ttk.Frame(win)
+        bar.pack(side="bottom", fill="x", padx=10, pady=8)
+        ttk.Button(bar, text="Chiudi", style="Accent.TButton", command=win.destroy).pack(side="right")
+        ttk.Label(bar, text="Esc per chiudere", style="Muted.TLabel").pack(side="right", padx=8)
         txt.pack(fill="both", expand=True)
+        for seq in ("<Escape>", "<Command-w>", "<Control-w>"):
+            try:
+                win.bind(seq, lambda e: win.destroy())
+            except tk.TclError:              # <Command-w> esiste solo su macOS
+                pass
+        win.focus_set()
 
 
 if __name__ == "__main__":

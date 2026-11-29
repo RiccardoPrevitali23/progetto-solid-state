@@ -17,7 +17,7 @@ import crystal as C
 import epm
 import tb as TB
 from kp_step1 import nice
-from ui_widgets import (LEVEL_CHIP, LEVEL_TEXT, MODEL_LABEL, MODEL_STYLE, PAL, Banner, RowEditor, Section,
+from ui_widgets import (solver_chip_spec, LEVEL_CHIP, LEVEL_TEXT, MODEL_LABEL, MODEL_STYLE, PAL, Banner, RowEditor, Section,
                         SliderEntry, Tile, band_color, chip, clean_number, fresh, level_chip, tip, to_float)
 
 CB_DATA = C.load_json("epm_cohen_bergstresser_1966.json")
@@ -217,11 +217,14 @@ class Step2Mixin:
         for key, (rb, ch, why) in self.solver_rows.items():
             ok = sv[key]["ok"] or key == "tb"         # TB di livello B: attivo, i valori mancanti si inseriscono
             rb.state(["!disabled"] if ok else ["disabled"])
-            lvl = sv[key]["level"]
-            ch.configure(text=f"livello {lvl}", bg=LEVEL_CHIP.get(lvl, LEVEL_CHIP["C"]))
+            if sv[key]["ok"]:
+                lab, colr = solver_chip_spec(sv[key])        # verde A, oppure arancione «A · da verificare»
+            else:
+                lab, colr = sv[key]["level"], LEVEL_CHIP.get(sv[key]["level"], LEVEL_CHIP["C"])
+            ch.configure(text=f"livello {lab}", bg=colr)
             ch.tooltip.text = sv[key]["why"]
-            if not sv[key]["ok"]:
-                why.configure(text="⚠ " + sv[key]["why"])
+            if not sv[key]["ok"] or sv[key].get("unverified"):
+                why.configure(text=sv[key]["why"] if "⚠" in sv[key]["why"] else "⚠ " + sv[key]["why"])
                 why.pack(anchor="w", padx=(26, 0))
             else:
                 why.pack_forget()

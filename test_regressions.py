@@ -180,6 +180,16 @@ def test_bug12_znte_default_not_vogl():
     assert card["default_solver"] != "tb" and "⚠" in card["solvers"]["tb"]["why"]
 
 
+def test_bug12_znte_chip_is_orange():
+    """L'etichetta del modello non verificato e' arancione «A · da verificare», non verde (29/11/2026)."""
+    from ui_widgets import LEVEL_CHIP, UNVERIFIED_COLOR, solver_chip_spec
+    sv = C.material_card(mat("ZnTe"))["solvers"]
+    text, color = solver_chip_spec(sv["tb"])
+    assert "da verificare" in text and color == UNVERIFIED_COLOR != LEVEL_CHIP["A"]
+    text, color = solver_chip_spec(C.material_card(mat("GaAs"))["solvers"]["tb"])
+    assert text == "A" and color == LEVEL_CHIP["A"]
+
+
 def test_bug13_zero_gap():
     for f in (lambda: K.masses_slide(0.0, 0.34, 28.8), lambda: K.bands_slide(np.array([0.1]), 0.0, 0.34, 28.8)):
         try:

@@ -223,6 +223,19 @@ def restore_chips():
     _CHIPS[:] = alive
 
 
+UNVERIFIED_COLOR = "#b26a00"      # arancione: parametri pubblicati ma non ricontrollati
+
+
+def solver_chip_spec(sv):
+    """Testo e colore dell'etichetta di un modello (passi 1 e 2). Un modello con parametri da
+    verificare ha l'etichetta arancione «A · da verificare», non quella verde del livello A."""
+    if not sv["ok"]:
+        return "✖", "#9aa1ab"
+    if sv.get("unverified"):
+        return f"{sv['level']} · da verificare", UNVERIFIED_COLOR
+    return sv["level"], LEVEL_CHIP.get(sv["level"], LEVEL_CHIP["C"])
+
+
 def level_chip(parent, level, prefix=""):
     return chip(parent, f"{prefix}{level}", LEVEL_CHIP.get(level, LEVEL_CHIP["C"]), LEVEL_TEXT.get(level))
 

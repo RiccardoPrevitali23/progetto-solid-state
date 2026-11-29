@@ -15,7 +15,7 @@ import numpy as np
 from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 
 import crystal as C
-from ui_widgets import (LEVEL_CHIP, PAL, Banner, Card, RowEditor, Section, Tile, chip, clean_number, fresh, themed,
+from ui_widgets import (solver_chip_spec, LEVEL_CHIP, PAL, Banner, Card, RowEditor, Section, Tile, chip, clean_number, fresh, themed,
                         tip, to_float)
 
 ELEMENT_COLORS = ["#4f7cc9", "#e08a2e", "#3aa76d", "#c4508a", "#8b6fd6", "#c9b33a", "#3a9fb8", "#a65a3a"]
@@ -507,10 +507,8 @@ class Step1Mixin:
             side="left", padx=(0, 6))
         for key in ("epm", "tb", "nfe", "free", "kane"):
             sv = c["solvers"][key]
-            if sv["ok"]:
-                t, colr = f"{SOLVER_SHORT[key]} · {sv['level']}", LEVEL_CHIP[sv["level"]]
-            else:
-                t, colr = f"{SOLVER_SHORT[key]} ✖", "#9aa1ab"
+            lab, colr = solver_chip_spec(sv)
+            t = f"{SOLVER_SHORT[key]} ✖" if not sv["ok"] else f"{SOLVER_SHORT[key]} · {lab}"
             chip(row, t, colr, sv["why"]).pack(side="left", padx=2)
         themed(tk.Label(card, text="Livello A = quantitativo, B = qualitativo, C = didattico (spiegati al passo 2). "
                                    "Passa il mouse su un modello per sapere perché ha quel livello o perché non si "

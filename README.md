@@ -8,14 +8,16 @@ Si costruisce il cristallo, si calcolano le bande e si applica il metodo k·p de
 
 Serve **Python 3.9 o successivo con Tkinter**.
 
-**macOS (Homebrew).** Il Python di Apple ha un Tk vecchio che disegna finestre vuote, quindi conviene usare quello di Homebrew:
+**macOS.** Non usare il `python3` di Apple (Command Line Tools): ha Tk 8.5, troppo vecchio per il tema dell'app, che allora si apre con un aspetto semplificato e senza tema scuro. Installa Python da [python.org](https://www.python.org/downloads/macos/) (ha già Tk 8.6) e poi:
 ```
-brew install python@3.13 python-tk@3.13
-cd percorso/della/cartella
+cd ~/progetto-solid-state
 python3.13 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -c "import tkinter; print(tkinter.TkVersion)"    # deve stampare 8.6
 source .venv/bin/activate
-pip install -r requirements.txt
+python kp_app.py
 ```
+In alternativa Homebrew: `brew install python@3.13 python-tk@3.13`. Se `.venv` era stato creato con il Python di Apple, cancellalo (`rm -rf .venv`) e ricrealo.
 
 **Windows.** Vedi la sezione [Windows: installazione e avvio passo per passo](#windows-installazione-e-avvio-passo-per-passo).
 
@@ -28,7 +30,7 @@ Le dipendenze sono `numpy`, `matplotlib`, `spglib`, `seekpath`, `gemmi` e `sv-tt
 
 I launcher usano `.venv` se esiste e, se manca qualcosa, installano i requisiti.
 
-**Test:** `python test_kp.py`, `python test_crystal.py`, `python test_engine.py`, `python test_phonons.py`, `python test_regressions.py`.
+**Test** (con l'ambiente attivo, `source .venv/bin/activate`; su Windows `.venv\Scripts\activate`): `python test_kp.py`, `python test_crystal.py`, `python test_engine.py`, `python test_phonons.py`, `python test_regressions.py`. Con il `python3` di sistema le librerie non si trovano (`ModuleNotFoundError: numpy`).
 
 ## Windows: installazione e avvio passo per passo
 
