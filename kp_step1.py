@@ -493,8 +493,9 @@ class Step1Mixin:
             ("Volume primitiva Ω", f"{prim['volume']:.2f} Å³", "", "Volume della cella primitiva usata nei calcoli."),
             ("Atomi", f"{prim['n_atoms']} nella primitiva", f"{conv['n_atoms']} nella convenzionale", None),
             ("Elettroni di valenza", "—" if nval is None else f"{nval} per cella",
-             "non univoci (metalli di transizione)" if nval is None else
-             ", ".join(f"{k}: {v}" for k, v in c["valence"].items()),
+             ("non univoca per " + ", ".join(C.valence_missing(c["valence"])) + " (elementi di transizione)")
+             if nval is None else ", ".join(f"{k}: {v}" for k, v in c["valence"].items()),
+             C.VALENCE_MISSING_WHY if nval is None else
              "Decidono quante bande sono piene: cima della valenza e gap."),
             ("Tipo elettronico", EL_TYPE.get(c["electronic_type"], "non noto"), "dal database" if
              c["electronic_type"] in EL_TYPE else "", None),

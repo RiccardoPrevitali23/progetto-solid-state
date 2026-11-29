@@ -16,7 +16,7 @@ import crystal as C
 import epm
 import kp_general as KP
 from kp_step1 import nice
-from ui_widgets import PAL, Banner, Card, Section, SliderEntry, Tile, band_color, fresh, themed, tip
+from ui_widgets import PAL, Banner, Card, Section, SliderEntry, Tile, ToolTip, band_color, fresh, themed, tip
 
 PRESETS = (("top_v", "Cima della valenza",
             "Le bande degeneri in cima alla valenza (in Γ: lacune pesanti e leggere)."),
@@ -66,9 +66,12 @@ class Step3Mixin:
         self.block_hint.pack(anchor="w", padx=(26, 0))
         self.block_frame = ttk.Frame(s.body)
         self.block_preset = tk.StringVar(value="vc")
+        self._preset_rb = {}
         for val, txt, hint in PRESETS:
-            tip(ttk.Radiobutton(self.block_frame, text=txt, value=val, variable=self.block_preset,
-                                command=self._kp_mode_changed), hint).pack(anchor="w", padx=(20, 0))
+            rb = ttk.Radiobutton(self.block_frame, text=txt, value=val, variable=self.block_preset,
+                                 command=self._kp_mode_changed)
+            rb.pack(anchor="w", padx=(20, 0))
+            self._preset_rb[val] = (rb, ToolTip(rb, hint), hint)
         self.lb_bands = tk.Listbox(self.block_frame, selectmode="extended", height=8, exportselection=False,
                                    font=("TkFixedFont", 9), relief="flat", highlightthickness=1)
         themed(self.lb_bands, "listbox")
@@ -201,7 +204,9 @@ class Step3Mixin:
             b.configure(style="Accent.TButton" if lab == self.k0_name else "TButton")
         k0 = self._k0()
         E, P = KP.momentum_matrix(model, k0)
-        nv = (model.n_electrons or 0) // 2
+        nel = model.n_electrons or 0
+        self._kp_nel = nel
+        nv = 0 if nel % 2 else nel // 2       # numero dispari (metallo): nessuna «cima della valenza»
         if nv and len(E) <= nv:
             self._kp_unavailable(
                 f"Il modello ha solo {len(E)} onde piane (E_cut = {model.ecut:.0f} eV), meno delle {nv} bande di "
@@ -210,6 +215,7 @@ class Step3Mixin:
         self._kp_EP = (E, P, k0)
         self._kp_nv = nv
         self._show_level_note(model, E, nv)
+        self._update_presets(model, E, nel)
         ref = E[nv - 1] if nv else 0.0
         nshow = min(len(E), max(12, nv + 6))
         self._groups = []
@@ -218,7 +224,7 @@ class Step3Mixin:
             g = KP.degenerate_set(E, i, 1e-4)
             self._groups.append(g)
             i = max(g) + 1
-        kind = lambda j: ("valenza" if j < nv else "conduzione") if nv else ""
+        kind = lambda j: KP.band_kind(j, nel)
         self.lb_bands.delete(0, "end")
         for j in range(nshow):
             g = next(g for g in self._groups if j in g)
@@ -274,6 +280,31 @@ class Step3Mixin:
             self.kp_level_banner.pack(fill="x", pady=(0, 6), after=self.kp_intro)
         else:
             self.kp_level_banner.pack_forget()
+
+    def _update_presets(self, model, E, nel):
+        """Con un modello metallico le scelte rapide «Cima della valenza» e «Valenza + conduzione» non hanno senso:
+        si disattivano con il motivo nel tooltip; resta «Scelgo io le bande»."""
+        b = self.bands or {}
+        if b.get("edges") is not None and b.get("main") in ("epm", "nfe", "free") and \
+                self.pw is b["res"][b["main"]][1]:
+            edges = b["edges"]
+        elif nel and not nel % 2 and len(E) > nel // 2:
+            edges = {"gap": float(E[nel // 2] - E[nel // 2 - 1])}     # solo in k0: altro modello
+        else:
+            edges = None
+        self._kp_status = epm.edge_status(nel, edges)
+        avail = KP.preset_availability(self._kp_status)
+        for key, (rb, tt, hint) in self._preset_rb.items():
+            ok, why = avail[key]
+            rb.state(["!disabled"] if ok else ["disabled"])
+            tt.text = hint if ok else why
+        cur = self.block_preset.get()
+        if not avail[cur][0]:
+            self._preset_forced_from = cur            # scelta dell'utente, da ripristinare
+            self.block_preset.set("custom")
+        elif cur == "custom" and getattr(self, "_preset_forced_from", None):
+            self.block_preset.set(self._preset_forced_from)
+            self._preset_forced_from = None
 
     def _kp_mode_changed(self):
         single = self.kp_mode.get() == "single"
@@ -402,7 +433,7 @@ class Step3Mixin:
         self._clear_results()
         row = ttk.Frame(self.kp_res)
         row.pack(fill="x")
-        kind = lambda j: ("valenza" if j < nv else "conduzione") if nv else ""
+        kind = lambda j: KP.band_kind(j, getattr(self, "_kp_nel", 0))
         card = Card(row, padding=8)
         card.pack(side="left", fill="both", expand=True, padx=(0, 6))
         tiles = themed(tk.Frame(card), "card_plain")

@@ -53,6 +53,17 @@ def _num(s):
         raise ValueError(f"Valore non numerico: '{s}'. Usa cifre, il punto o la virgola e il segno meno.")
 
 
+def compare_text(label, ec, edges):
+    """Riquadro «Confronto» del passo 2: mai una gap negativa (con gap <= 0 si scrive «nessuna (metallo)»)."""
+    if not ec:
+        return label, "gap non definita"
+    if ec["gap"] <= epm.GAP_MIN:
+        return "nessuna (metallo)", label
+    if edges and edges["gap"] > epm.GAP_MIN:
+        return f"gap {ec['gap']:.3f} eV", f"{label} ({ec['gap'] - edges['gap']:+.3f} eV)"
+    return f"gap {ec['gap']:.3f} eV", label
+
+
 class Step2Mixin:
     # ================================================================== costruzione
     def _build_step2(self):
@@ -400,31 +411,30 @@ class Step2Mixin:
         key = b["main"]
         E, model, edges = b["res"][key]
         lvl = self.card["solvers"][key]["level"]
-        if edges:
-            if edges["gap"] > 0.02:
-                same = np.linalg.norm(b["ks"][edges["k_vbm"]] - b["ks"][edges["k_cbm"]]) < 1e-6
-                self.t_gap.set(f"{edges['gap']:.3f} eV", "")
-                self.t_kind.set("diretta" if same else "indiretta",
-                                "cima e fondo nello stesso k" if same else "cima e fondo in k diversi")
-            else:
-                self.t_gap.set("nessuna", "valenza e conduzione si sovrappongono")
-                self.t_kind.set("metallo / semimetallo", "in questo modello")
+        status = epm.edge_status(getattr(model, "n_electrons", None), edges)
+        reason = epm.EDGE_REASON[status]
+        if status == "gap":
+            same = np.linalg.norm(b["ks"][edges["k_vbm"]] - b["ks"][edges["k_cbm"]]) < 1e-6
+            self.t_gap.set(f"{edges['gap']:.3f} eV", "")
+            self.t_kind.set("diretta" if same else "indiretta",
+                            "cima e fondo nello stesso k" if same else "cima e fondo in k diversi")
             self.t_vbm.set(self._near_label(b["x"][edges["k_vbm"]]), f"banda {edges['n_valence_bands']}")
             self.t_cbm.set(self._near_label(b["x"][edges["k_cbm"]]), f"banda {edges['n_valence_bands'] + 1}")
+        elif epm.is_metallic(status):
+            self.t_gap.set("nessuna", reason)
+            self.t_kind.set("metallo" if status == "odd" else "metallo / semimetallo", "in questo modello")
+            for t in (self.t_vbm, self.t_cbm):
+                t.set("—", "non definito in un metallo: c'è una banda parzialmente occupata (livello di Fermi)")
         else:
             for t in (self.t_gap, self.t_kind, self.t_vbm, self.t_cbm):
-                t.set("—", "elettroni di valenza non noti")
+                t.set("—", reason)
         basis = f"{model.n_pw} onde piane, E_cut {model.ecut:.0f} eV" if hasattr(model, "n_pw") else \
             f"base di {model.hamiltonian(np.zeros(3)).shape[0]} orbitali"
         self.t_model.set(f"{MODEL_LABEL[key]} · {lvl}", basis)
         cmp = [k for k in b["res"] if k != key]
         if cmp:
             Ec, mc, ec = b["res"][cmp[0]]
-            if ec and edges:
-                d = ec["gap"] - edges["gap"]
-                self.t_cmp.set(f"gap {ec['gap']:.3f} eV", f"{MODEL_LABEL[cmp[0]]} ({d:+.3f} eV)")
-            else:
-                self.t_cmp.set(MODEL_LABEL[cmp[0]], "gap non definita")
+            self.t_cmp.set(*compare_text(MODEL_LABEL[cmp[0]], ec, edges))
         else:
             self.t_cmp.set("—", "nessun secondo modello")
         notes = []

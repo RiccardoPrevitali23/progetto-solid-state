@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import numpy as np
 
+import epm
 from epm import C0A
 
 
@@ -177,3 +178,30 @@ def model_reliability_note(level, name, electronic_type=None, gap=None, where=""
                  f" (E_c − E_v = {gap:+.3f} eV), anche se il materiale reale è {kind}: è un limite del modello, "
                  "non del metodo k·p.")
     return text
+
+
+METAL_PRESET_REASON = ("Il modello delle bande è metallico ({why}): non c'è una cima della valenza separata dal "
+                       "fondo della conduzione, quindi i gruppi «cima della valenza» e «valenza + conduzione» del "
+                       "Kane non hanno senso. Usa «Scelgo io le bande».")
+
+
+def preset_availability(status):
+    """Scelte rapide del passo 3 (gruppi di bande per Löwdin) in base allo stato dei bordi di banda
+    (epm.edge_status). Ritorna {preset: (abilitato, motivo)}."""
+    out = {"top_v": (True, ""), "vc": (True, ""), "custom": (True, "")}
+    if epm.is_metallic(status) or status == "unknown":
+        why = epm.EDGE_REASON[status]
+        for k in ("top_v", "vc"):
+            out[k] = (False, METAL_PRESET_REASON.format(why=why))
+    return out
+
+
+def band_kind(j, n_electrons):
+    """Etichetta di una banda (indice da 0): valenza/conduzione con un numero pari di elettroni,
+    piena/semipiena/vuota con un numero dispari (metallo), vuota se la valenza non e' nota."""
+    if not n_electrons:
+        return ""
+    h = n_electrons // 2
+    if n_electrons % 2:
+        return "piena" if j < h else ("semipiena" if j == h else "vuota")
+    return "valenza" if j < h else "conduzione"

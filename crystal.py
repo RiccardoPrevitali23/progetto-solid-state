@@ -61,6 +61,17 @@ def periodic_group(Z):
     return None
 
 
+VALENCE_MISSING_WHY = ("Elementi di transizione (o terre rare): la valenza s/d non è univoca e i modelli s-p "
+                       "dell'app (pseudopotenziale empty-core, tight-binding sp3) non descrivono le bande d. "
+                       "Per questo l'app non conta gli elettroni e non indica cima della valenza e gap; "
+                       "nessun valore viene inventato.")
+
+
+def valence_missing(val):
+    """Elementi senza valenza s-p univoca (dizionario elemento -> valenza o None)."""
+    return sorted((s for s, v in val.items() if v is None), key=lambda s: Z_OF[s])
+
+
 def valence_electrons(symbol):
     """Elettroni di valenza s+p per gli elementi dei gruppi principali (regola del gruppo).
     Per i metalli di transizione la valenza non e' univoca: ritorna None."""

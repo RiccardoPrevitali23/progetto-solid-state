@@ -307,6 +307,42 @@ def test_bug18_cif_warnings_not_overwritten():
     assert "idrogeno" in w and "occupazione parziale" in w, w
 
 
+def _na_model():
+    na = mat("Sodio")
+    prim = na.standard()["primitive"]
+    return na, epm.PlaneWaves(prim, epm.NearlyFree(-1.0), 30.0, C.valence_electrons("Na") * len(prim.species))
+
+
+def test_bug19_odd_electrons_message():
+    """Na: 1 elettrone per cella. I riquadri dicono «metallo», non «valenza non nota»; mai una gap negativa;
+    per Cu/Fe/Ti la scheda spiega perché manca la valenza."""
+    import kp_step2
+    na, model = _na_model()
+    assert model.n_electrons == 1 and model.band_edges(np.zeros((3, 4))) is None
+    st = epm.edge_status(model.n_electrons, None)
+    assert st == "odd" and "semipiena" in epm.EDGE_REASON[st] and epm.is_metallic(st)
+    assert epm.edge_status(None, None) == "unknown" and "non noti" in epm.EDGE_REASON["unknown"]
+    assert epm.edge_status(8, {"gap": -0.4}) == "overlap"
+    txt = kp_step2.compare_text("Tight-binding", {"gap": -0.4}, {"gap": 1.1})
+    assert txt[0] == "nessuna (metallo)" and "-" not in txt[0]
+    for name in ("Rame", "Ferro (alfa)", "Titanato di stronzio"):
+        card = C.material_card(mat(name))
+        assert card["n_valence_primitive"] is None and C.valence_missing(card["valence"])
+    assert "Sr" not in C.valence_missing(C.material_card(mat("Titanato di stronzio"))["valence"])
+    assert "bande d" in C.VALENCE_MISSING_WHY
+
+
+def test_bug19_metal_no_kane_group():
+    """Passo 3 con un modello metallico: niente «Cima della valenza» né «Valenza + conduzione»."""
+    na, model = _na_model()
+    av = KP.preset_availability(epm.edge_status(model.n_electrons, None))
+    assert not av["top_v"][0] and not av["vc"][0] and av["custom"][0]
+    assert "Scelgo io le bande" in av["vc"][1]
+    assert all(ok for ok, _ in KP.preset_availability("gap").values())
+    assert [KP.band_kind(j, 1) for j in range(3)] == ["semipiena", "vuota", "vuota"]
+    assert [KP.band_kind(j, 8) for j in (3, 4)] == ["valenza", "conduzione"]
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for t in tests:

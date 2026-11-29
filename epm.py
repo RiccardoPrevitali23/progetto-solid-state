@@ -234,6 +234,34 @@ class PlaneWaves:
         return float(np.max(np.abs(E2_ - E1))), big.n_pw
 
 
+GAP_MIN = 0.02   # eV: sotto questa soglia valenza e conduzione si toccano (stessa soglia dei grafici)
+
+EDGE_REASON = {
+    "unknown": "elettroni di valenza non noti",
+    "odd": "numero dispari di elettroni per cella: banda semipiena, è un metallo in questo modello",
+    "few_bands": "servono più bande calcolate della metà degli elettroni",
+    "overlap": "valenza e conduzione si sovrappongono: metallo o semimetallo in questo modello",
+    "gap": "",
+}
+
+
+def edge_status(n_electrons, edges, nbands=None):
+    """Classifica le bande di un modello per i riquadri del passo 2 e i preset del passo 3:
+    'unknown' (valenza non nota), 'odd' (numero dispari: metallo), 'few_bands', 'overlap' (gap <= 0),
+    'gap'. Non usa valori nuovi: solo il conteggio degli elettroni e i bordi gia' calcolati."""
+    if not n_electrons:
+        return "unknown"
+    if n_electrons % 2:
+        return "odd"
+    if edges is None:
+        return "few_bands"
+    return "gap" if edges["gap"] > GAP_MIN else "overlap"
+
+
+def is_metallic(status):
+    return status in ("odd", "overlap")
+
+
 def bands_along_path(model, ks, nbands=8, progress=None):
     """Bande lungo un percorso; progress(frazione) viene chiamata durante il calcolo."""
     t0 = time.time()

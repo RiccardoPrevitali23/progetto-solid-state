@@ -89,7 +89,7 @@ Il pulsante «Guida» in alto spiega i cinque passi e i livelli di affidabilità
 modelli, fonti dei dati e limiti.
 
 Limiti noti, da non presentare come errori di installazione:
-- per i metalli con numero dispari di elettroni per cella (Na) alcune etichette dei passi 2–3 sono incomplete;
+- per i metalli di transizione (Cu, Fe, Ti…) la valenza non è contata e la gap non è indicata (scelta voluta, spiegata nella scheda);
 - il tight-binding di Vogl per ZnTe è segnalato «da verificare» nell'app.
 
 ## Regole del progetto (se l'utente chiede modifiche al codice)
