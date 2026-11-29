@@ -131,13 +131,29 @@ def remote_terms(mat, renormalize):
     return {k: p[k] for k in ("Ac", "g1p", "g2p", "g3p")}, p["Ep"]
 
 
-def remote_params_at(mat, Eg, Delta, Ep, renormalize):
+def remote_params_at(mat, Eg, Delta, Ep, renormalize, literature=True):
     """Parametri 8x8+remote per gap/Delta/Ep correnti, con i termini remoti
     del materiale mat. Se si usa la rinormalizzazione, la differenza fra Ep
-    rinormalizzato e Ep di letteratura viene mantenuta come offset."""
+    rinormalizzato e Ep di letteratura viene mantenuta come offset.
+
+    literature=False: E_P corrente non viene dalla stessa fonte dei termini remoti (pseudopotenziale o
+    valori a mano). Lo scarto di Foreman ha senso solo con l'E_P di letteratura, quindi non si applica:
+    si usano E_P corrente e Ac = 1 + 2F."""
     _check_gap(Eg)
+    if not literature:
+        renormalize = False
     terms, Ep_ref = remote_terms(mat, renormalize)
     return dict(Eg=Eg, Delta=Delta, Ep=Ep + (Ep_ref - mat["Ep"]), **terms)
+
+
+def hybrid_remote_note(source_is_literature, Ep_ref, Ep):
+    """Avviso per il passo 4 quando l'8x8 + remote mescola E_P di una fonte con i termini remoti di
+    Vurgaftman ricavati con un'altra E_P. None se la fonte e' Vurgaftman."""
+    if source_is_literature:
+        return None
+    return (f"8×8 + remote usa i termini remoti di Vurgaftman (ricavati con E_P = {Ep_ref:.1f} eV) con "
+            f"E_P = {Ep:.1f} eV dalla fonte attuale: è un \"cosa succede se\", non un confronto con "
+            "l'esperimento (colonna di livello B).")
 
 
 def hamiltonian(kvec, p):

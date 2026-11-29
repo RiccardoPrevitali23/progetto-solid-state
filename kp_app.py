@@ -22,6 +22,7 @@ from matplotlib.figure import Figure
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 
 import crystal as C
+import kp_core as K
 import kp_general as KP
 from kp_step1 import Step1Mixin
 from kp_step2 import Step2Mixin
@@ -491,6 +492,9 @@ class App(Step1Mixin, Step2Mixin, Step3Mixin, tk.Tk):
         return dict(name=self.card["name"], Eg0=vals["Eg0"], Delta=vals["Delta"], Ep=vals["Ep"], a_nm=a_nm,
                     alpha=vals["alpha"], beta=vals["beta"] if vals["alpha"] is not None else None,
                     remote=remote, remote_source="Vurgaftman 2001" if self.kane_ref else "valori inseriti",
+                    remote_literature=self.kane_source == "lit",
+                    hybrid_note=(K.hybrid_remote_note(self.kane_source == "lit", remote["Ep"], vals["Ep"])
+                                 if remote and self.kane_ref else None),
                     source=self._source_text())
 
     def apply_kane(self, edited=False):

@@ -17,12 +17,18 @@ from matplotlib.lines import Line2D
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 
 import kp_core as K
-from ui_widgets import (BAND_COLORS, MODEL_LABEL, MODEL_STYLE, PAL, Banner, Section, SliderEntry, Tile, fresh, make_toolbar, tip)
+from ui_widgets import (BAND_COLORS, MODEL_LABEL, MODEL_STYLE, PAL, Banner, Section, SliderEntry, Tile, ToolTip, fresh,
+                        make_toolbar, tip)
 
 
 class Step4:
     """Contesto: dict(name, Eg0, Delta, Ep, a_nm, alpha, beta, remote, source, remote_source);
     remote = parametri di Luttinger/F/me di riferimento, oppure None."""
+    RENORM_TIP = ("Foreman (1997): impone 1+2F = 0 e ricalcola E_P per mantenere la massa sperimentale "
+                  "dell'elettrone; elimina le soluzioni spurie a k grandi.")
+    RENORM_OFF = ("Disattivata: la rinormalizzazione di Foreman sposta l'E_P di letteratura di Vurgaftman. Con E_P "
+                  "dal pseudopotenziale o scritta a mano quello scarto non ha senso, quindi l'8×8 + remote usa "
+                  "direttamente l'E_P corrente e Ac = 1 + 2F.")
 
     def __init__(self, app):
         self.app = app
@@ -51,10 +57,11 @@ class Step4:
             ttk.Label(f, text=t, style="Hint.TLabel", wraplength=280, justify="left").pack(anchor="w", padx=(26, 0))
             self.show[m] = v
         self.renorm = tk.BooleanVar(value=True)
-        tip(ttk.Checkbutton(s.body, text="Rinormalizza E_P (evita soluzioni spurie)", variable=self.renorm,
-                            command=self.redraw_soon),
-            "Foreman (1997): impone 1+2F = 0 e ricalcola E_P per mantenere la massa sperimentale "
-            "dell'elettrone; elimina le soluzioni spurie a k grandi.").pack(anchor="w", pady=(6, 0))
+        self.cb_renorm = ttk.Checkbutton(s.body, text="Rinormalizza E_P (evita soluzioni spurie)",
+                                         variable=self.renorm, command=self.redraw_soon)
+        self.cb_renorm.pack(anchor="w", pady=(6, 0))
+        self.renorm_tip = ToolTip(self.cb_renorm, self.RENORM_TIP)
+        self.renorm_hint = ttk.Label(s.body, style="Hint.TLabel", wraplength=280, justify="left")
 
         s = Section(parent, "Grafico", tooltip="Temperatura e intervallo di k.")
         s.pack(fill="x")
@@ -130,6 +137,8 @@ class Step4:
                             "nell'8×8 crescono con k (non-parabolicità).")
         right = ttk.Frame(tables)
         right.pack(side="left", fill="both", expand=True)
+        self.hybrid_lbl = ttk.Label(right, style="Warn.TLabel", wraplength=420, justify="left")
+        right.bind("<Configure>", lambda e: self.hybrid_lbl.configure(wraplength=max(200, e.width - 12)), add="+")
         self.mass_title = ttk.Label(right, style="H3.TLabel")
         self.mass_title.pack(anchor="w")
         cols = ("banda", "slide", "kane", "remote", "exp")
@@ -205,6 +214,22 @@ class Step4:
             self.s_T.set(0)
         if not ctx.get("remote"):
             self.show["remote"].set(False)
+        lit = ctx.get("remote_literature", True)
+        self.cb_renorm.state(["!disabled"] if lit else ["disabled"])
+        self.renorm_tip.text = self.RENORM_TIP if lit else self.RENORM_OFF
+        if lit:
+            self.renorm_hint.pack_forget()
+        else:
+            self.renorm_hint.configure(text="Rinormalizzazione non applicata: la fonte di E_P non è Vurgaftman "
+                                            "(si usano E_P corrente e Ac = 1 + 2F).")
+            self.renorm_hint.pack(anchor="w", padx=(26, 0), after=self.cb_renorm)
+        note = ctx.get("hybrid_note")
+        if note:
+            self.hybrid_lbl.configure(text="⚠ " + note)
+            self.hybrid_lbl.pack(anchor="w", before=self.mass_title, pady=(0, 2))
+        else:
+            self.hybrid_lbl.pack_forget()
+        self.table.heading("remote", text="8×8 + remote (B)" if note else "8×8 + remote")
         self._ray = None
         self.banner.set(f"Valori in uso: E_G = {ctx['Eg0']:.3f} eV, Δ = {ctx['Delta']:.3f} eV, "
                         f"E_P = {ctx['Ep']:.1f} eV — fonte: {ctx['source']}. "
@@ -227,7 +252,8 @@ class Step4:
         Eg, D, Ep = self.current()
         out = {"kane": K.kane_params(Eg, D, Ep)}
         if self.ctx.get("remote"):
-            out["remote"] = K.remote_params_at(self.ctx["remote"], Eg, D, Ep, self.renorm.get())
+            out["remote"] = K.remote_params_at(self.ctx["remote"], Eg, D, Ep, self.renorm.get(),
+                                               literature=self.ctx.get("remote_literature", True))
         return out
 
     def redraw(self):

@@ -253,6 +253,20 @@ def test_bug16_slide_equals_kane_second_order():
         assert abs(ms[b] - v) < 1e-3, (b, ms[b])
 
 
+def test_bug17_remote_with_epm_source():
+    """GaAs con E_G, E_P dal pseudopotenziale e termini remoti di Vurgaftman: niente scarto di Foreman,
+    Ac = 1 + 2F, e il caso ibrido e' segnalato."""
+    g = K.MATERIALS["GaAs"]
+    Eg, Ep = 1.417, 18.3                       # valori del pseudopotenziale nella segnalazione
+    p = K.remote_params_at(g, Eg, g["Delta"], Ep, renormalize=True, literature=False)
+    assert abs(p["Ep"] - Ep) < 1e-12 and abs(p["Ac"] - (1 + 2 * g["F"])) < 1e-12
+    lit = K.remote_params_at(g, g["Eg0"], g["Delta"], g["Ep"], renormalize=True)
+    assert lit["Ac"] == 0.0 and abs(lit["Ep"] - g["Ep"]) > 1    # con Vurgaftman resta Foreman
+    note = K.hybrid_remote_note(False, g["Ep"], Ep)
+    assert note and "28.8" in note and "18.3" in note and "livello B" in note
+    assert K.hybrid_remote_note(True, g["Ep"], g["Ep"]) is None
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for t in tests:
