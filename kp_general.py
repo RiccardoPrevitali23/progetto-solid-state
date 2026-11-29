@@ -150,3 +150,30 @@ def gamma_kane_params(model, n_valence_bands):
     Ep = coupling(c)
     return dict(Eg=E[c] - E[v_top], Ep=Ep, s_index=c, p_indices=trip,
                 s_is_lowest=(c == n_valence_bands), E=E)
+
+
+_ETYPE_IT = {"insulator": "un isolante", "semiconductor": "un semiconduttore"}
+
+
+def model_reliability_note(level, name, electronic_type=None, gap=None, where=""):
+    """Avviso per il passo 3 quando le autofunzioni vengono da un modello non di livello A.
+
+    level: livello del potenziale (A/B/C); gap: gap del modello in eV (None se non nota);
+    where: dove e' stata misurata la gap (es. "lungo il percorso del passo 2").
+    Restituisce None per il livello A."""
+    if level == "A":
+        return None
+    if level == "B":
+        text = (f"Livello B ({name}): modello approssimato, non fittato su questo materiale. Masse efficaci, "
+                "validità del k·p e parametri di Kane di questo passo sono solo qualitativi e didattici: "
+                "mostrano come funziona il metodo delle slide 05d, non sono valori da confrontare con "
+                "l'esperimento.")
+    else:
+        text = (f"Livello C ({name}): modello didattico, non un pseudopotenziale del materiale. I numeri di "
+                "questo passo illustrano il metodo delle slide 05d ma non descrivono il materiale.")
+    kind = _ETYPE_IT.get(electronic_type)
+    if kind and gap is not None and gap <= 0.02:
+        text += (f" In questo modello valenza e conduzione non sono separate da una gap{(' ' + where) if where else ''}"
+                 f" (E_c − E_v = {gap:+.3f} eV), anche se il materiale reale è {kind}: è un limite del modello, "
+                 "non del metodo k·p.")
+    return text

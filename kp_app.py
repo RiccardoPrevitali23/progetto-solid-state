@@ -442,8 +442,9 @@ class App(Step1Mixin, Step2Mixin, Step3Mixin, tk.Tk):
         self.btn_kane_reset.state(["!disabled"] if self.kane_ref else ["disabled"])
         self.apply_kane()
 
-    def set_kane_values(self, Eg, Ep, source):
+    def set_kane_values(self, Eg, Ep, source, level=None):
         prev = self.step4.ctx
+        self._kane_epm_level = level
         self.kane_vars["Eg0"].set(f"{Eg:.4f}")
         self.kane_vars["Ep"].set(f"{Ep:.3f}")
         if not self.kane_vars["Delta"].get().strip():
@@ -459,7 +460,10 @@ class App(Step1Mixin, Step2Mixin, Step3Mixin, tk.Tk):
         if self.kane_source == "lit":
             return f"Vurgaftman 2001 ({self._kane_lit}, verificato)"
         if self.kane_source == "epm":
-            return "E_G ed E_P dal pseudopotenziale"
+            lvl = getattr(self, "_kane_epm_level", None) or (self.card or {}).get("solvers", {}).get(
+                "epm", {}).get("level", "A")
+            return ("E_G ed E_P dal pseudopotenziale" if lvl == "A" else
+                    f"E_G ed E_P da un modello di livello {lvl}: solo qualitativo e didattico")
         return "valori inseriti a mano"
 
     def kane_context(self):
@@ -539,7 +543,7 @@ class App(Step1Mixin, Step2Mixin, Step3Mixin, tk.Tk):
             return KP.gamma_kane_params(model, nv)
 
         def done(k, dt):
-            self.set_kane_values(Eg=k["Eg"], Ep=k["Ep"], source="epm")
+            self.set_kane_values(Eg=k["Eg"], Ep=k["Ep"], source="epm", level=self.card["solvers"]["epm"]["level"])
             if go or self.step != 3:
                 self.show_step(3)
 

@@ -226,6 +226,20 @@ Li1 Li 0.5 0.5 0.5
     assert "H" in c.species and "deuterio" not in str(c.meta) or "idrogeno" in c.meta.get("warning", "")
 
 
+def test_kp_step3_level_b_warning():
+    """Diamante (e simili) senza form factor di livello A: il passo 3 usa l'empty-core di livello B e deve dire che
+    i risultati sono solo qualitativi; se il modello chiude la gap di un isolante, lo deve dire."""
+    d = mat("Diamante")
+    sv, _ = C.solvers_for(d)
+    assert sv["epm"]["level"] == "B" and sv["kp_general"]["level"] == "B"
+    model = epm.PlaneWaves(d.standard()["primitive"], epm.EmptyCore({"C": (4, 0.6)}), 10.0, 8)
+    note = KP.model_reliability_note(model.pot.level, model.pot.name, "insulator", -0.5, "lungo il percorso")
+    assert "Livello B" in note and "qualitativi" in note and "non sono separate da una gap" in note
+    assert "gap" not in KP.model_reliability_note("B", "x", "semimetal", 0.0).split("didattici")[1]  # grafite
+    assert "Livello C" in KP.model_reliability_note("C", "NFE", "insulator", 3.0)
+    assert KP.model_reliability_note("A", "Cohen-Bergstresser", "semiconductor", 1.2) is None
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for t in tests:

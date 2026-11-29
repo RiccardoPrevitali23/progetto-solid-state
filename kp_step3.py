@@ -102,6 +102,9 @@ class Step3Mixin:
                      "pseudopotenziale: p_nm = Σ_G c*_nG c_mG ħ(k0+G). Scegli k0 e cosa calcolare a sinistra; "
                      "sotto trovi masse, validità e (per diamante/zincoblenda) i parametri di Kane.").pack(
             fill="x", pady=(0, 6))
+        self.kp_intro = main.winfo_children()[-1]
+        self.kp_level_banner = Banner(main, "", kind="warn")   # mostrato solo con modelli di livello B o C
+        self.kp_level_text = None
         self.kp_res = ttk.Frame(main)
         self.kp_res.pack(side="bottom", fill="x", pady=(6, 0))
         top = ttk.Frame(main)
@@ -170,6 +173,7 @@ class Step3Mixin:
     def _kp_unavailable(self, text):
         """Il passo 3 non si puo' fare con il modello attuale: spiegazione al posto dei risultati."""
         self._kp_EP = None
+        self.kp_level_banner.pack_forget()
         fig = fresh(self.fig_kp)
         fig.text(0.5, 0.55, "k·p non disponibile con il modello attuale", ha="center", fontsize=13, color=PAL["fg"],
                  weight="bold")
@@ -205,6 +209,7 @@ class Step3Mixin:
             return False
         self._kp_EP = (E, P, k0)
         self._kp_nv = nv
+        self._show_level_note(model, E, nv)
         ref = E[nv - 1] if nv else 0.0
         nshow = min(len(E), max(12, nv + 6))
         self._groups = []
@@ -245,10 +250,30 @@ class Step3Mixin:
             try:
                 self._kane_epm = KP.gamma_kane_params(model, nv)
                 self._kane_epm["model"] = f"{model.pot.name} (livello {model.pot.level})"
+                self._kane_epm["level"] = model.pot.level
+                self._kane_epm["level_A"] = model.pot.level == "A"
             except ValueError as e:
                 self._kane_epm = {"error": str(e)}
         self._kp_mode_changed()
         return True
+
+    def _show_level_note(self, model, E, nv):
+        """Avviso permanente se le autofunzioni vengono da un modello di livello B o C (es. diamante, grafite)."""
+        b = self.bands or {}
+        if b.get("edges") and b.get("main") in ("epm", "nfe", "free") and self.pw is b["res"][b["main"]][1]:
+            gap, where = b["edges"]["gap"], "lungo il percorso del passo 2"
+        elif nv and len(E) > nv:
+            gap, where = float(E[nv] - E[nv - 1]), f"in k0 = {self.k0_name}"
+        else:
+            gap, where = None, ""
+        text = KP.model_reliability_note(model.pot.level, model.pot.name, self.card.get("electronic_type"),
+                                         gap, where)
+        self.kp_level_text = text
+        if text:
+            self.kp_level_banner.set(text)
+            self.kp_level_banner.pack(fill="x", pady=(0, 6), after=self.kp_intro)
+        else:
+            self.kp_level_banner.pack_forget()
 
     def _kp_mode_changed(self):
         single = self.kp_mode.get() == "single"
@@ -473,6 +498,11 @@ class Step3Mixin:
                          font=("TkDefaultFont", 9))
         lab.configure(wraplength=300)
         lab.pack(anchor="w", pady=(4, 4))
+        if not k.get("level_A", True):
+            card.label("⚠ Modello di livello " + k.get("level", "B") + ": E_G ed E_P solo qualitativi e didattici; "
+                       "al passo 4 daranno masse indicative, non confrontabili con l'esperimento.",
+                       role="card_label", font=("TkDefaultFont", 9)).pack(anchor="w")
+            card.winfo_children()[-1].configure(wraplength=300, justify="left")
         if not k["s_is_lowest"]:
             card.label("⚠ lo stato s non è il fondo della conduzione in questo modello", role="card_label",
                        font=("TkDefaultFont", 9)).pack(anchor="w")
@@ -485,5 +515,5 @@ class Step3Mixin:
         k = self._kane_epm
         if not k or "error" in k:
             return
-        self.set_kane_values(Eg=k["Eg"], Ep=k["Ep"], source="epm")
+        self.set_kane_values(Eg=k["Eg"], Ep=k["Ep"], source="epm", level=k.get("level"))
         self.show_step(3)

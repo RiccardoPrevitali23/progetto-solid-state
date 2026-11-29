@@ -56,7 +56,7 @@ Con il Python dell'ambiente (mai con il `python3` di sistema, che darebbe `Modul
 - macOS/Linux: `.venv/bin/python test_regressions.py`
 - Windows: `.venv\Scripts\python.exe test_regressions.py`
 
-Deve stampare «17 test superati». Gli altri test sono `test_kp.py`, `test_crystal.py`, `test_engine.py`,
+Deve stampare «18 test superati». Gli altri test sono `test_kp.py`, `test_crystal.py`, `test_engine.py`,
 `test_phonons.py`.
 
 ## 5. Avvio
