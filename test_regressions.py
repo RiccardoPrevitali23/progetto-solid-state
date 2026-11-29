@@ -240,6 +240,19 @@ def test_kp_step3_level_b_warning():
     assert KP.model_reliability_note("A", "Cohen-Bergstresser", "semiconductor", 1.2) is None
 
 
+def test_bug16_slide_equals_kane_second_order():
+    """Formule delle slide e Kane 8x8 puro: stesse masse al 2° ordine (convenzione degli elettroni)."""
+    for m in K.MATERIALS.values():
+        ms = K.masses_slide(m["Eg0"], m["Delta"], m["Ep"])
+        mk = K.masses_8x8(K.kane_params(m["Eg0"], m["Delta"], m["Ep"]), "[100]")
+        for b in ("e", "hh", "lh", "so"):
+            assert abs(ms[b] - mk[b]) < 1e-3 * max(1, abs(mk[b])), (b, ms[b], mk[b])
+    g = K.MATERIALS["GaAs"]
+    ms = K.masses_slide(g["Eg0"], g["Delta"], g["Ep"])
+    for b, v in (("e", 0.0532), ("lh", 0.0859), ("so", 0.2403), ("hh", -1.0)):
+        assert abs(ms[b] - v) < 1e-3, (b, ms[b])
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for t in tests:

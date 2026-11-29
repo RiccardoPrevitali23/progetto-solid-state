@@ -140,7 +140,10 @@ class Step4:
             self.table.column(c, width=w, anchor="center")
         self.table.pack(fill="x")
         tip(self.table, "Masse efficaci in Γ in unità di m0. Per le lacune è la massa della lacuna: un valore "
-                        "negativo vuol dire curvatura sbagliata (la heavy hole delle slide).")
+                        "negativo vuol dire curvatura sbagliata. La heavy hole ha massa −1 sia nelle formule al 2° "
+                        "ordine sia nel Kane 8×8 puro: senza bande remote sente solo il termine libero +ħ²k²/2m0 "
+                        "(convenzione degli elettroni, energia libera +ħ²k²/2m0 per tutte le bande). Sono le bande "
+                        "remote (γ1, γ2, γ3, colonna «8×8 + remote») a darle la curvatura giusta.")
         self.canvas.mpl_connect("button_press_event", self.on_press)
         self.canvas.mpl_connect("motion_notify_event", self.on_motion)
         self.canvas.mpl_connect("button_release_event", lambda e: setattr(self, "_dragging", False))

@@ -189,14 +189,17 @@ def _check_gap(Eg):
 
 
 def bands_slide(k, Eg, Delta, Ep):
+    """Formule di p. 41 al 2° ordine, nella convenzione degli elettroni: energia libera +hbar^2k^2/2m0 per
+    tutte le bande (anche per la valenza), come nella diagonale dell'hamiltoniana 8x8. Cosi' le masse
+    coincidono con quelle del Kane 8x8 puro (kane_params) al 2° ordine."""
     _check_gap(Eg)
     k2 = np.asarray(k)**2
     P2 = C0 * Ep  # P^2 = hbar^2 Ep / (2 m0)
     return {
         "e":  Eg + C0 * k2 + (P2 * k2 / 3) * (2 / Eg + 1 / (Eg + Delta)),
-        "hh": -C0 * k2,
-        "lh": -C0 * k2 - 2 * P2 * k2 / (3 * Eg),
-        "so": -Delta - C0 * k2 - P2 * k2 / (3 * (Eg + Delta)),
+        "hh": C0 * k2,
+        "lh": C0 * k2 - 2 * P2 * k2 / (3 * Eg),
+        "so": -Delta + C0 * k2 - P2 * k2 / (3 * (Eg + Delta)),
     }
 
 
