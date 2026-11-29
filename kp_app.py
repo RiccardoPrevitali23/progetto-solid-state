@@ -28,7 +28,7 @@ from kp_step2 import Step2Mixin
 from kp_step3 import Step3Mixin
 from kp_step4 import Step4
 from kp_step5 import Step5
-from ui_widgets import (LEVEL_CHIP, PAL, ScrollFrame, Section, ToolTip, Worker, chip, clean_number, make_toolbar,
+from ui_widgets import (restore_chips, LEVEL_CHIP, PAL, ScrollFrame, Section, ToolTip, Worker, chip, clean_number, make_toolbar,
                         set_theme, tip)
 
 try:
@@ -203,6 +203,7 @@ class App(Step1Mixin, Step2Mixin, Step3Mixin, tk.Tk):
         self._theme_canvases()
         self.btn_theme.configure(text="☀  Tema chiaro" if self.theme == "dark" else "☾  Tema scuro")
         self.redraw_all()
+        self.after_idle(restore_chips)          # dopo che Tk ha finito di ricolorare
 
     def redraw_all(self):
         for fig, canvas in self.figs:              # figure ancora vuote: almeno lo sfondo

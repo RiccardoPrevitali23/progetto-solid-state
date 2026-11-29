@@ -86,6 +86,7 @@ def set_theme(theme):
             _THEMED.remove((w, role))
     for tb in _TOOLBARS:
         _theme_toolbar(tb)
+    restore_chips()
 
 
 def make_toolbar(canvas, parent):
@@ -185,11 +186,41 @@ def fresh(fig):
     return fig
 
 
+_CHIPS = []   # etichette colorate: sul Mac tk_setPalette (chiamato da sv-ttk) ne cancella il colore
+
+
+class Chip(tk.Label):
+    """tk.Label che ricorda il proprio colore di sfondo, per poterlo riapplicare dopo il cambio tema."""
+
+    def configure(self, cnf=None, **kw):
+        for k in ("bg", "background"):
+            if k in kw:
+                self._chip_bg = kw[k]
+        return super().configure(cnf, **kw)
+
+    config = configure
+
+
 def chip(parent, text, color, tooltip=None):
     """Etichetta colorata (livello di affidabilita', stato del database)."""
-    lab = tk.Label(parent, text=text, bg=color, fg="white", padx=7, pady=1, font=("TkDefaultFont", 9, "bold"))
+    lab = Chip(parent, text=text, bg=color, fg="white", padx=7, pady=1, font=("TkDefaultFont", 9, "bold"))
+    lab._chip_bg = color
     lab.tooltip = ToolTip(lab, tooltip or "")
+    _CHIPS.append(lab)
     return lab
+
+
+def restore_chips():
+    """Rimette il colore a tutte le etichette ancora esistenti (e toglie dalla lista quelle distrutte)."""
+    alive = []
+    for c in _CHIPS:
+        try:
+            if c.winfo_exists():
+                tk.Label.configure(c, bg=c._chip_bg, fg="white")
+                alive.append(c)
+        except tk.TclError:
+            pass
+    _CHIPS[:] = alive
 
 
 def level_chip(parent, level, prefix=""):
