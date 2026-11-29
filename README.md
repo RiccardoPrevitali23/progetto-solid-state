@@ -4,9 +4,18 @@ App desktop per il corso di Fisica dello Stato Solido: dal cristallo alla massa 
 Si costruisce il cristallo, si calcolano le bande e si applica il metodo k·p delle slide
 (Lecture 05d, pp. 33–48) in un punto qualsiasi della zona di Brillouin.
 
+> **Usi Claude?** Incolla questo messaggio in una chat con Claude e segui i suoi passi:
+>
+> *Aiutami a installare e avviare l'app di questo repository seguendo le istruzioni del file CLAUDE.md:
+> https://github.com/RiccardoPrevitali23/progetto-solid-state (file:
+> https://raw.githubusercontent.com/RiccardoPrevitali23/progetto-solid-state/main/CLAUDE.md)*
+>
+> Con Claude Code basta aprire la cartella del repository e chiedere «installa e avvia l'app».
+> Le istruzioni manuali sono qui sotto.
+
 ## Installazione
 
-Serve **Python 3.9 o successivo con Tkinter**.
+Serve **Python 3.9 o successivo con Tkinter e Tk 8.6**.
 
 **macOS.** Non usare il `python3` di Apple (Command Line Tools): ha Tk 8.5, troppo vecchio per il tema dell'app, che allora si apre con un aspetto semplificato e senza tema scuro. Installa Python da [python.org](https://www.python.org/downloads/macos/) (ha già Tk 8.6) e poi:
 ```
@@ -167,4 +176,5 @@ Software usato: spglib (A. Togo et al.), seekpath (Y. Hinuma et al., Comput. Mat
 | `kp_core.py` | Kane 8×8, formule delle slide, superfici e DOS |
 | `phonons.py` | matrice dinamica, Keating, molle centrali, LO–TO, velocità di gruppo, PHDOS, Debye ed Einstein |
 | `data/` | prototipi, materiali e parametri, con le fonti |
+| `CLAUDE.md` | istruzioni per Claude: installazione e avvio guidati, errori frequenti |
 | `test_*.py` | test; `test_regressions.py` contiene un caso per ogni bug del report di verifica del 28/11/2026 |
