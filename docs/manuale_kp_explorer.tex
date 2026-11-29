@@ -1,0 +1,915 @@
+\documentclass[11pt,a4paper]{article}
+
+% ==============================================================================
+% PACCHETTI RICHIESTI DAL PROGETTO E IMPOSTAZIONE TIPOGRAFICA
+% ==============================================================================
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[italian]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+
+% Matematica, fisica e unita' di misura
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{physics}
+\usepackage{siunitx}
+\usepackage[version=4]{mhchem}
+\sisetup{
+  output-decimal-marker = {,},
+  separate-uncertainty  = true,
+  per-mode              = symbol
+}
+
+% Geometria pagina, intestazioni e colori
+\usepackage[a4paper,top=2.4cm,bottom=2.4cm,left=2.4cm,right=2.4cm]{geometry}
+\usepackage{fancyhdr}
+\usepackage{xcolor}
+
+% Tabelle, figure, elenchi, codice e riquadri
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+
+% Collegamenti ipertestuali e riferimenti intelligenti (cleveref dopo hyperref)
+\usepackage[hidelinks]{hyperref}
+\usepackage[italian,nameinlink]{cleveref}
+
+% ==============================================================================
+% PALETTE E STILI (ISPIRATI AL MANUALE UTENTE JCO)
+% ==============================================================================
+\definecolor{navy}{HTML}{122843}
+\definecolor{accent}{HTML}{1D5FA7}
+\definecolor{muted}{HTML}{5A6675}
+\definecolor{boxbg}{HTML}{F5F7FA}
+\definecolor{boxborder}{HTML}{D0D7E2}
+\definecolor{codebg}{HTML}{F6F8FA}
+\definecolor{lvlA}{HTML}{2E7D32}
+\definecolor{lvlB}{HTML}{B26A00}
+\definecolor{lvlC}{HTML}{5F6B7A}
+
+\captionsetup{
+  font=small,
+  labelfont=bf,
+  margin=0.4cm
+}
+
+\setlist[itemize]{itemsep=2pt, topsep=4pt}
+\setlist[enumerate]{itemsep=2pt, topsep=4pt}
+
+% Intestazione e pie' di pagina
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{navy}{\texttt{k·p Explorer}}}
+\fancyhead[R]{\small\textcolor{navy}{Manuale Utente}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Riquadri informativi e di avviso
+\newtcolorbox{notebox}[1][]{
+  enhanced,
+  breakable,
+  colback=boxbg,
+  colframe=boxborder,
+  boxrule=0.6pt,
+  arc=3pt,
+  left=10pt, right=10pt, top=7pt, bottom=7pt,
+  fontupper=\small,
+  #1
+}
+
+% Blocchi di codice / comandi
+\lstdefinestyle{kpcode}{
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{boxborder},
+  framesep=5pt,
+  xleftmargin=6pt,
+  xrightmargin=6pt,
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  upquote=true
+}
+\lstset{style=kpcode}
+
+% Cornice sottile attorno agli screenshot dell'applicazione
+\newcommand{\appscreen}[2][0.96\textwidth]{%
+  \fcolorbox{boxborder}{white}{\includegraphics[width=#1]{#2}}%
+}
+
+% Badge inline per i livelli A/B/C
+\newcommand{\lvlbadge}[2]{%
+  \colorbox{#1}{\textcolor{white}{\footnotesize\bfseries\,#2\,}}%
+}
+
+% Comandi matematici di comodo
+\newcommand{\kv}{\mathbf{k}}
+\newcommand{\qv}{\mathbf{q}}
+\newcommand{\Gv}{\mathbf{G}}
+\newcommand{\Rv}{\mathbf{R}}
+\newcommand{\pvec}{\mathbf{p}}
+
+% ==============================================================================
+% DOCUMENTO
+% ==============================================================================
+\begin{document}
+
+% ------------------------------------------------------------------------------
+% FRONTESPIZIO
+% ------------------------------------------------------------------------------
+\begin{titlepage}
+  \thispagestyle{empty}
+  \centering
+  \vspace*{1.0cm}
+
+  % Logo vettoriale in stile badge
+  \begin{tikzpicture}
+    \node[
+      fill=navy,
+      rounded corners=3pt,
+      inner xsep=20pt,
+      inner ysep=13pt,
+      text=white,
+      align=center
+    ] {
+      {\sffamily\bfseries\Huge $\mathbf{k}\!\cdot\!\mathbf{p}$}\\[4pt]
+      {\sffamily\footnotesize\textcolor{boxborder}{E X P L O R E R}}
+    };
+  \end{tikzpicture}
+
+  \vspace{1.2cm}
+  {\Huge\bfseries\textcolor{navy}{k·p Explorer}\par}
+  \vspace{0.5cm}
+  {\Large\textcolor{muted}{Manuale Utente}\par}
+  \vspace{0.9cm}
+  \noindent\textcolor{navy}{\rule{0.68\textwidth}{0.9pt}}\par
+  \vspace{0.9cm}
+
+  {\large Dal cristallo alla massa efficace e ai fononi:\\[3pt]
+  esplorazione interattiva della struttura a bande e delle vibrazioni reticolari\par}
+
+  \vspace{1.6cm}
+
+  \begin{tabular}{@{}r@{\quad}l@{}}
+    \textbf{Repository:}             & \texttt{RiccardoPrevitali23/progetto-solid-state} \\
+    \textbf{Formato sessione:}       & \texttt{.json} \\
+    \textbf{Riferimento didattico:}  & Fisica dello Stato Solido (Lecture 05d, pp.\ 33--48) \\
+    \textbf{Requisiti runtime:}      & Python 3.9+ (Tk 8.6), \texttt{numpy}, \texttt{matplotlib}, \\
+                                     & \texttt{spglib}, \texttt{seekpath}, \texttt{gemmi}, \texttt{sv-ttk} \\
+    \textbf{Data documentazione:}    & 29 novembre 2026
+  \end{tabular}
+
+  \vfill
+
+  \begin{minipage}{0.86\textwidth}
+    \small\noindent
+    Questo documento è il riferimento operativo per l'utente di \texttt{k·p Explorer}.
+    Spiega che cosa fa l'applicazione, come installarla e avviarla su Windows e macOS,
+    come utilizzare il flusso guidato a cinque passi (dalla costruzione del cristallo o
+    dall'importazione di un file \texttt{.cif} fino alle bande, allo sviluppo $\kv\cdot\pvec$,
+    alle masse efficaci, alla densità degli stati e ai fononi) e come salvare o esportare
+    i risultati. L'architettura interna della GUI e i dettagli per sviluppatori sono
+    intenzionalmente mantenuti separati.
+  \end{minipage}
+  \vspace*{0.8cm}
+\end{titlepage}
+
+% ------------------------------------------------------------------------------
+% INDICE
+% ------------------------------------------------------------------------------
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+
+% ==============================================================================
+% 1. INTRODUZIONE
+% ==============================================================================
+\section{Introduzione}
+\label{sec:intro}
+
+\texttt{k·p Explorer}~\cite{repo} è un'applicazione desktop Python pensata per il corso di
+Fisica dello Stato Solido. Permette di partire dalla geometria reale di un cristallo
+(un materiale del database interno, una cella costruita manualmente oppure un file
+\texttt{.cif} scaricato da un archivio cristallografico) e di percorrere in modo guidato
+l'intera catena concettuale che collega il reticolo alle proprietà elettroniche e vibrazionali.
+
+L'applicazione organizza il lavoro in cinque passi sequenziali:
+\begin{enumerate}
+  \item \textbf{Cristallo}: definizione della geometria, verifica automatica della simmetria
+        (\texttt{spglib}), standardizzazione della cella primitiva e costruzione del percorso
+        nella zona di Brillouin (\texttt{seekpath}, convenzione HPKOT~\cite{seekpath});
+  \item \textbf{Bande}: calcolo della struttura a bande elettronica lungo il percorso
+        di alta simmetria scegliendo fra pseudopotenziale, tight-binding, elettrone quasi
+        libero ed elettrone libero;
+  \item \textbf{$\kv\cdot\pvec$}: sviluppo perturbativo generale attorno a un punto $\kv_0$
+        qualsiasi della zona di Brillouin, con calcolo del tensore di massa efficace al
+        secondo ordine oppure partizione di Löwdin su un gruppo di bande accoppiate;
+  \item \textbf{Masse e DOS}: modelli analitici e $8\times 8$ delle slide (Kane e Luttinger)
+        per semiconduttori a struttura diamante e zincoblenda vicino a $\Gamma$, con cursore
+        interattivo, andamento della massa con la gap, superfici isoenergetiche 3D e densità
+        degli stati;
+  \item \textbf{Fononi}: dispersione fononica $\omega(\qv)$ sullo stesso percorso delle bande,
+        densità degli stati fononici (PHDOS), velocità di gruppo, commenti qualitativi sul
+        trasporto e confronto fra i modelli di Debye ed Einstein per il calore specifico $C_V(T)$.
+\end{enumerate}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+    node distance=5mm,
+    stepbox/.style={
+      rectangle, rounded corners=3pt, draw=boxborder, fill=boxbg,
+      minimum width=2.45cm, minimum height=1.55cm,
+      align=center, font=\footnotesize
+    },
+    arr/.style={-{Stealth[length=2.2mm]}, thick, color=navy}
+  ]
+    \node[stepbox] (s1) {\textbf{1 · Cristallo}\\{\scriptsize Database, Reticolo,}\\{\scriptsize Wyckoff, CIF}};
+    \node[stepbox, right=of s1] (s2) {\textbf{2 · Bande}\\{\scriptsize EPM, TB, NFE,}\\{\scriptsize Libero (A/B/C)}};
+    \node[stepbox, right=of s2] (s3) {\textbf{3 · $\kv\cdot\pvec$}\\{\scriptsize Massa 2° ord.,}\\{\scriptsize Löwdin in $\kv_0$}};
+    \node[stepbox, right=of s3] (s4) {\textbf{4 · Masse e DOS}\\{\scriptsize Kane $8\times 8$,}\\{\scriptsize Iso-E, DOS}};
+    \node[stepbox, right=of s4] (s5) {\textbf{5 · Fononi}\\{\scriptsize Keating, Molle,}\\{\scriptsize $C_V(T)$ Debye}};
+    \draw[arr] (s1) -- (s2);
+    \draw[arr] (s2) -- (s3);
+    \draw[arr] (s3) -- (s4);
+    \draw[arr] (s1.south) -- ++(0,-0.45) -| node[pos=0.25, below, font=\scriptsize\color{muted}]
+      {disponibile appena il cristallo è valido} (s5.south);
+  \end{tikzpicture}
+  \caption{Panoramica del flusso di lavoro in \texttt{k·p Explorer}. I passi 2 e 5 si sbloccano
+  appena il cristallo è valido; il passo 3 richiede le bande del passo 2; il passo 4 è attivo
+  per i cristalli con struttura diamante o zincoblenda.}
+  \label{fig:workflow}
+\end{figure}
+
+\subsection{Perché \texttt{k·p Explorer}?}
+\label{sec:why}
+
+In Fisica dello Stato Solido la distanza fra le formule analitiche presentate a lezione
+(come il modello di Kane vicino a $\Gamma$ o il modello di Debye per il calore specifico) e
+i calcoli numerici su cristalli reali può sembrare ampia. \texttt{k·p Explorer} rende
+trasparente questo collegamento: ogni modello esibisce chiaramente il proprio \emph{livello
+di affidabilità} (quantitativo, qualitativo o didattico), la fonte bibliografica dei parametri
+e il dominio di validità (per esempio la distanza $|\qv|$ entro cui lo sviluppo $\kv\cdot\pvec$
+rimane accurato entro una soglia in \si{\milli\electronvolt} rispetto alla diagonalizzazione
+completa).
+
+% ==============================================================================
+% 2. INSTALLAZIONE E AVVIO
+% ==============================================================================
+\section{Installazione e avvio}
+\label{sec:install}
+
+L'applicazione richiede \textbf{Python 3.9 o successivo} con supporto \texttt{Tkinter} e
+\textbf{Tk 8.6}. Le librerie scientifiche necessarie (\texttt{numpy}, \texttt{matplotlib},
+\texttt{spglib}, \texttt{seekpath}, \texttt{gemmi} e \texttt{sv-ttk}) dispongono di pacchetti
+precompilati (\emph{wheel}) su Windows e macOS per Python 3.11--3.14.
+
+\subsection{Windows}
+\label{sec:install_win}
+
+\begin{enumerate}
+  \item Installare \textbf{Python 3.11--3.14} da \url{https://www.python.org/downloads/},
+        spuntando nella prima schermata dell'installer l'opzione
+        \textbf{``Add python.exe to PATH''} (\texttt{Tkinter} è già incluso).
+  \item Installare \textbf{Git} da \url{https://git-scm.com/download/win} (opzioni
+        predefinite), oppure scaricare lo ZIP del ramo \texttt{main} dalla pagina GitHub
+        del repository.
+  \item Aprire \textbf{PowerShell} ed eseguire una sola volta:
+\end{enumerate}
+
+\begin{lstlisting}
+git clone https://github.com/RiccardoPrevitali23/progetto-solid-state.git kp-explorer
+cd kp-explorer
+py -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe kp_app.py
+\end{lstlisting}
+
+Per gli avvii successivi è sufficiente fare doppio clic su \texttt{avvia\_windows.bat}
+nella cartella del progetto (lo script crea automaticamente \texttt{.venv} e installa le
+dipendenze mancanti), oppure eseguire da PowerShell:
+
+\begin{lstlisting}
+cd kp-explorer
+git pull
+.venv\Scripts\python.exe kp_app.py
+\end{lstlisting}
+
+\begin{notebox}
+  \textbf{Alias di Windows e versioni Python.}
+  Digitando \texttt{python} in PowerShell Windows può aprire il Microsoft Store: usare
+  \texttt{py} oppure disattivare l'alias in \emph{Impostazioni $\to$ App $\to$ Impostazioni
+  app avanzate $\to$ Alias di esecuzione delle app}. Inoltre, se sulla macchina è presente
+  Python 3.15, tenere presente che alcuni pacchetti binari come \texttt{gemmi} potrebbero non
+  avere ancora una \emph{wheel} dedicata: in tal caso creare \texttt{.venv} con Python 3.13
+  o 3.14.
+\end{notebox}
+
+\subsection{macOS}
+\label{sec:install_mac}
+
+Su macOS occorre installare Python da \url{https://www.python.org/downloads/macos/} (o tramite
+Homebrew con \texttt{brew install python@3.13 python-tk@3.13}), evitando il \texttt{python3}
+di sistema fornito dai Command Line Tools di Apple:
+
+\begin{lstlisting}
+cd ~/progetto-solid-state
+python3.13 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -c "import tkinter; print(tkinter.TkVersion)"   # deve stampare 8.6
+.venv/bin/python kp_app.py
+\end{lstlisting}
+
+In alternativa si può avviare l'applicazione con doppio clic su \texttt{avvia\_mac.command}.
+
+\begin{notebox}
+  \textbf{Tk 8.5 e sicurezza su macOS.}
+  Il Python fornito da Apple usa Tk 8.5, troppo vecchio per il tema \texttt{sv-ttk}: l'app
+  funziona ugualmente, ma con aspetto semplificato e senza tema scuro. Al primo avvio di
+  \texttt{avvia\_mac.command}, autorizzare lo script da \emph{Impostazioni di Sistema $\to$
+  Privacy e sicurezza $\to$ Apri comunque}.
+\end{notebox}
+
+\subsection{Verifica dell'installazione con la suite di test}
+\label{sec:tests}
+
+Prima di usare l'app per analisi estese (o dopo un aggiornamento tramite \texttt{git pull}),
+è possibile verificare la coerenza fisica e numerica eseguendo i test inclusi nel repository
+con l'interprete dell'ambiente virtuale:
+
+\begin{lstlisting}
+.venv\Scripts\python.exe test_crystal.py
+.venv\Scripts\python.exe test_engine.py
+.venv\Scripts\python.exe test_kp.py
+.venv\Scripts\python.exe test_phonons.py
+.venv\Scripts\python.exe test_regressions.py
+\end{lstlisting}
+
+% ==============================================================================
+% 3. FILE DI CONFIGURAZIONE, ESPORTAZIONE E LIVELLI DI AFFIDABILITA'
+% ==============================================================================
+\section{Sessioni \texttt{.json}, esportazioni e livelli di affidabilità}
+\label{sec:files_levels}
+
+\subsection{Salvataggio e caricamento della configurazione (\texttt{.json})}
+\label{sec:json}
+
+Tramite i pulsanti \textbf{Salva\dots} e \textbf{Apri\dots} nella barra superiore è possibile
+salvare l'intera configurazione corrente in un file \texttt{.json} e ricaricarla in una
+sessione successiva. Al caricamento, \texttt{k·p Explorer} ricostruisce automaticamente il
+cristallo, verifica la simmetria e ripristina tutti i parametri dei modelli. I contenuti
+principali del file di sessione sono riassunti in \cref{tab:json}.
+
+\begin{table}[htbp]
+  \centering
+  \begin{tabularx}{\textwidth}{@{}l X@{}}
+    \toprule
+    \textbf{Sezione} & \textbf{Contenuto salvato} \\
+    \midrule
+    Cristallo & Nome, matrice di reticolo, specie atomiche, posizioni frazionarie e metadati di costruzione. \\
+    Modello bande (Passo 2) & Solutore attivo (\texttt{epm}, \texttt{tb}, \texttt{nfe}, \texttt{free}), energia di taglio $E_{\mathrm{cut}}$, numero di bande, potenziale $V_0$, tabelle \emph{empty-core} e \emph{tight-binding}. \\
+    Parametri di Kane (Passo 4) & Valori di $E_G$, $\Delta$, $E_P$, parametri di Luttinger ($\gamma_1,\gamma_2,\gamma_3,F,m_e$), coefficienti di Varshni ($\alpha,\beta$) e fonte attiva. \\
+    Fononi (Passo 5) & Modello fononico selezionato, costanti di forza ($\alpha,\beta$ o $K_1,K_2$), frequenze LO--TO e unità di misura. \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Struttura del file di configurazione \texttt{.json} generato da \textbf{Salva\dots}.}
+  \label{tab:json}
+\end{table}
+
+\subsection{Esportazione di grafici e dati numerici}
+\label{sec:export}
+
+Ogni pannello grafico include la barra strumenti di Matplotlib (zoom, spostamento, ripristino
+vista e pulsante di salvataggio immagine). Inoltre, nel Passo 2 (\emph{Bande}) sono presenti
+pulsanti dedicati per esportare le bande calcolate direttamente in formato \texttt{PNG},
+\texttt{SVG} (vettoriale, ideale per relazioni e tesi) oppure \texttt{CSV} (tabella numerica
+delle energie lungo il percorso della zona di Brillouin).
+
+\subsection{Livelli di affidabilità A, B e C}
+\label{sec:levels}
+
+Una scelta progettuale centrale di \texttt{k·p Explorer} è distinguere nettamente la
+\emph{geometria} del cristallo dalla \emph{qualità quantitativa} delle energie calcolate.
+Ogni solutore elettronico e fononico è contrassegnato da un badge colorato (\cref{tab:levels}).
+
+\begin{table}[htbp]
+  \centering
+  \begin{tabularx}{\textwidth}{@{}c l X@{}}
+    \toprule
+    \textbf{Livello} & \textbf{Significato} & \textbf{Modelli inclusi nell'applicazione} \\
+    \midrule
+    \lvlbadge{lvlA}{A} & Quantitativo &
+      Pseudopotenziale di Cohen--Bergstresser (1966)~\cite{cohen1966}, tight-binding
+      $sp^3s^*$ di Vogl (1983)~\cite{vogl1983}, modello di Kane con parametri di
+      Vurgaftman (2001)~\cite{vurgaftman2001}, fononi di Keating con parametri di
+      Martin (1970)~\cite{martin1970}. \\
+    \addlinespace[4pt]
+    \lvlbadge{lvlB}{B} & Qualitativo &
+      Pseudopotenziale \emph{empty-core} di Ashcroft schermato (raggi $r_c$ da inserire),
+      tight-binding con coefficienti universali di Harrison~\cite{harrison1989} ed energie
+      atomiche LDA del NIST~\cite{nist}, molle centrali fononiche scalate su $\Theta_D$
+      sperimentale~\cite{kittel}. \\
+    \addlinespace[4pt]
+    \lvlbadge{lvlC}{C} & Didattico &
+      Elettrone quasi libero ($V_0$ sulla prima stella di $\Gv$), elettrone libero
+      (reticolo vuoto), molle centrali fononiche in unità ridotte $\nu/\nu_0$. \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Livelli di affidabilità mostrati nei badge dell'interfaccia e nella barra di stato.}
+  \label{tab:levels}
+\end{table}
+
+\begin{notebox}
+  \textbf{Indicatori di stato nell'interfaccia.}
+  Nella barra dei passi in alto, il simbolo \textbf{$\checkmark$} indica un passo già
+  completato, mentre il lucchetto (\textbf{bloccato}) indica un passo non ancora disponibile
+  (passando il cursore sul pulsante compare il motivo). Nei selettori e nei parametri, il
+  simbolo \textbf{avviso ($\triangle$)} segnala un parametro non ancora verificato su fonte
+  primaria oppure modificato manualmente dall'utente.
+\end{notebox}
+
+% ==============================================================================
+% 4. L'INTERFACCIA DI K·P EXPLORER
+% ==============================================================================
+\section{L'interfaccia di \texttt{k·p Explorer}}
+\label{sec:gui}
+
+La finestra principale è divisa in quattro zone permanenti:
+\begin{itemize}
+  \item \textbf{Barra superiore}: contiene lo \emph{stepper} dei cinque passi
+        (\texttt{1 · Cristallo} $\to$ \texttt{5 · Fononi}), il selettore
+        \textbf{Tema scuro / Tema chiaro} (che aggiorna anche lo stile di tutti i grafici),
+        i pulsanti \textbf{Apri\dots}, \textbf{Salva\dots} e la finestra \textbf{Guida}.
+  \item \textbf{Pannello laterale sinistro} (scorrevole): raccoglie i controlli, i selettori
+        dei modelli e le tabelle dei parametri relativi al passo corrente.
+  \item \textbf{Area principale destra}: mostra un riquadro azzurro di orientamento (richiudibile),
+        i riquadri riassuntivi dei risultati e i grafici interattivi.
+  \item \textbf{Barra di stato inferiore}: riporta il materiale attivo, il gruppo spaziale,
+        il badge del livello di affidabilità, eventuali messaggi informativi o di errore,
+        la barra di avanzamento e il tempo di calcolo (i calcoli girano in background senza
+        bloccare la finestra).
+\end{itemize}
+
+\subsection{Passo 1: Cristallo}
+\label{sec:step1}
+
+Nel Passo 1 (\cref{fig:step1}) si definisce esclusivamente la geometria del cristallo.
+Nel pannello sinistro si sceglie una delle quattro modalità di ingresso:
+\begin{enumerate}
+  \item \textbf{Materiale dal database}: elenco di 34 materiali pronti all'uso (costruiti su
+        14 prototipi cristallografici AFLOW~\cite{aflow}). All'avvio viene caricato
+        automaticamente l'arseniuro di gallio (\ce{GaAs}, struttura zincoblenda).
+  \item \textbf{Reticolo + base}: scelta del reticolo di Bravais e inserimento degli atomi
+        della cella convenzionale; le centrature \texttt{F}, \texttt{I} o \texttt{C} generano
+        automaticamente le copie traslate.
+  \item \textbf{Gruppo spaziale + Wyckoff}: inserimento dei soli atomi cristallograficamente
+        non equivalenti; le operazioni di simmetria (\texttt{gemmi}) generano l'intera cella.
+  \item \textbf{File CIF}: importazione di una struttura da file \texttt{.cif} locale
+        (per esempio scaricato dal \emph{Crystallography Open Database}).
+\end{enumerate}
+
+L'area principale visualizza la cella convenzionale (con opzione per sovrapporre la cella
+primitiva) accanto alla prima zona di Brillouin 3D con il percorso ad alta simmetria.
+Sotto i grafici, la \textbf{scheda del materiale} organizza a riquadri gruppo spaziale,
+gruppo puntuale, sistema cristallino, presenza di inversione, parametri di cella, volume
+primitivo $\Omega$, numero di atomi, elettroni di valenza, tipo elettronico, confronto con
+il database e modelli applicabili con il rispettivo livello. Il pulsante blu in basso a destra
+(\textbf{Calcola le bande $\to$}) porta direttamente al Passo 2.
+
+\begin{figure}[htbp]
+  \centering
+  \appscreen{figures/step1_cristallo.png}
+  \caption{Schermata del Passo 1 (\emph{Cristallo}) con \ce{GaAs} caricato dal database:
+  modalità di costruzione a sinistra, cella convenzionale/primitiva e zona di Brillouin in
+  alto a destra, scheda del materiale e modelli applicabili in basso.}
+  \label{fig:step1}
+\end{figure}
+
+\subsection{Passo 2: Bande elettroniche}
+\label{sec:step2}
+
+Nel Passo 2 (\cref{fig:step2}) si sceglie il solutore elettronico tra quelli abilitati per il
+cristallo attivo; eventuali modelli non applicabili sono disattivati con una spiegazione
+immediata. I parametri mostrati nella sezione \emph{Parametri del modello} si adattano al
+solutore scelto:
+\begin{itemize}
+  \item \textbf{Pseudopotenziale (onde piane)}: usa i \emph{form factor} di Cohen--Bergstresser
+        (livello A) oppure il potenziale \emph{empty-core} per elemento (livello B, inserendo
+        valenza $Z$ e raggio del core $r_c$ in \si{\angstrom}), oltre all'energia di taglio
+        $E_{\mathrm{cut}}$ e al numero di bande.
+  \item \textbf{Tight-binding}: usa il modello $sp^3s^*$ di Vogl (livello A) oppure i
+        coefficienti universali di Harrison con livelli atomici NIST LDA (livello B).
+  \item \textbf{Elettrone quasi libero / libero}: livello C, controllati dal parametro
+        $V_0$ (solo quasi libero) e da $E_{\mathrm{cut}}$.
+\end{itemize}
+
+Sopra il grafico delle bande, i riquadri riassumono il valore della gap, il tipo (diretta,
+indiretta oppure nessuna nel caso di un metallo), la posizione della cima della valenza e del
+fondo della conduzione, il modello usato e l'eventuale scarto rispetto a un secondo modello
+sovrapposto tramite il selettore \textbf{Confronta} (disegnato a tratteggio, con ciascun
+modello riferito alla propria cima della valenza). Un clic diretto su un punto qualsiasi del
+grafico delle bande seleziona quel vettore d'onda come $\kv_0$ per il Passo 3.
+
+\begin{figure}[htbp]
+  \centering
+  \appscreen{figures/step2_bande.png}
+  \caption{Schermata del Passo 2 (\emph{Bande}) per \ce{GaAs} calcolato con il pseudopotenziale
+  di Cohen--Bergstresser (livello A): legenda dei livelli e parametri a sinistra, dispersione
+  $E(\kv)$ e riquadri riassuntivi della gap a destra.}
+  \label{fig:step2}
+\end{figure}
+
+\subsection{Passo 3: Sviluppo $\kv\cdot\pvec$}
+\label{sec:step3}
+
+Il Passo 3 (\cref{fig:step3}) applica il metodo perturbativo $\kv\cdot\pvec$ in un punto $\kv_0$
+arbitrario utilizzando le autofunzioni in onde piane calcolate al Passo 2. Il pannello
+sinistro è organizzato in tre blocchi numerati:
+\begin{enumerate}
+  \item \textbf{Dove sviluppare ($\kv_0$)}: selezione tramite i pulsanti dei punti ad alta
+        simmetria ($\Gamma, X, L, W, K, \dots$), clic sulla zona di Brillouin 3D o clic
+        sul grafico del Passo 2.
+  \item \textbf{Cosa calcolare}:
+        \begin{itemize}
+          \item \emph{La massa efficace di una banda}: applica la formula perturbativa al
+                secondo ordine a una banda non degenere in $\kv_0$, mostrando la massa lungo
+                la direzione scelta, le tre masse principali del tensore e la tabella delle
+                bande che contribuiscono maggiormente;
+          \item \emph{Un gruppo di bande accoppiate (Löwdin)}: tratta esattamente un
+                sottospazio di bande (necessario in presenza di degenerazione, come la cima
+                della valenza in $\Gamma$), con opzione per includere le bande remote al
+                secondo ordine. Sono disponibili tre scelte rapide: \emph{Cima della valenza},
+                \emph{Valenza + conduzione (come il Kane)} e selezione manuale.
+        \end{itemize}
+  \item \textbf{Confronto con le bande complete}: sceglie la direzione di $\qv = \kv - \kv_0$,
+        l'estensione $|\qv|_{\max}$ e la soglia di errore in \si{\milli\electronvolt}. Nel
+        grafico la banda $\kv\cdot\pvec$ (tratteggio) è sovrapposta alla diagonalizzazione
+        completa (continuo); la regione evidenziata in rosso mostra dove lo scarto supera
+        la soglia.
+\end{enumerate}
+
+Per i cristalli diamante e zincoblenda, il riquadro centrale \emph{Parametri di Kane dal
+pseudopotenziale (in $\Gamma$)} calcola automaticamente $E_G$ ed $E_P$: il pulsante
+\textbf{Usa questi valori al passo 4 $\to$} trasferisce i valori nel Passo 4.
+
+\begin{figure}[htbp]
+  \centering
+  \appscreen{figures/step3_kp.png}
+  \caption{Schermata del Passo 3 (\emph{$\kv\cdot\pvec$}) per la banda di conduzione di \ce{GaAs}
+  in $\kv_0 = \Gamma$: confronto tra curva $\kv\cdot\pvec$ e banda completa con zona di validità
+  entro \SI{10}{\milli\electronvolt}, parametri di Kane estratti e tabella dei contributi.}
+  \label{fig:step3}
+\end{figure}
+
+\subsection{Passo 4: Masse e DOS (modelli delle slide)}
+\label{sec:step4}
+
+Il Passo 4 (\cref{fig:step4}) è dedicato ai modelli analitici e $8\times 8$ trattati a
+lezione (Lecture 05d, pp.\ 33--48) ed è attivo per i cristalli con reticolo tetraedrico
+diamante o zincoblenda vicino a $\Gamma$.
+
+Nel pannello laterale si trovano:
+\begin{itemize}
+  \item \textbf{Parametri di Kane}: $E_G$, $\Delta$ ed $E_P$ (necessari), i parametri delle
+        bande remote ($m_e, \gamma_1, \gamma_2, \gamma_3, F$) e i coefficienti di Varshni
+        ($\alpha, \beta$) per la dipendenza dalla temperatura, con badge della fonte attiva
+        (\emph{Vurgaftman 2001}, \emph{dal pseudopotenziale} oppure \emph{inseriti a mano})
+        e pulsanti \textbf{Applica} e \textbf{Ripristina}.
+  \item \textbf{Che cosa mostrare}: attivazione indipendente dei tre modelli con stile di
+        linea fisso: \emph{Slide (2° ordine)} a tratteggio, \emph{Kane $8\times 8$ esatto}
+        a puntini e \emph{Kane $8\times 8$ + bande remote} a linea continua, più la spunta
+        per la \textbf{rinormalizzazione di Foreman}~\cite{foreman1997} di $E_P$ (che evita
+        soluzioni spurie a $k$ elevati).
+  \item \textbf{Grafico}: cursori per la temperatura $T$ (\si{\kelvin}), l'estensione
+        $k_{\max}$ in unità di $2\pi/a$ e la scelta delle due direzioni cristallografiche
+        sul ramo sinistro e destro (es.\ $[111]$ e $[100]$).
+\end{itemize}
+
+L'area principale è suddivisa in tre schede:
+\begin{enumerate}
+  \item \textbf{Bande e masse}: grafico interattivo delle quattro bande (conduzione $e$,
+        \emph{heavy hole}, \emph{light hole}, \emph{split-off}). Cliccando o trascinando
+        sul grafico si sposta il cursore verticale, aggiornando in tempo reale la tabella
+        di energia $E$, velocità di gruppo $v_g$, massa di curvatura e massa di velocità,
+        affiancata dalla tabella delle masse efficaci in $\Gamma$.
+  \item \textbf{Massa efficace vs gap}: confronta la dipendenza prevista dalle formule delle
+        slide con i valori sperimentali dei principali semiconduttori III--V.
+  \item \textbf{Superfici e DOS} (\cref{fig:step4_iso}): visualizza la superficie
+        isoenergetica 3D $E(\kv) = \text{cost.}$ (evidenziando il \emph{warping} cubico della
+        banda \emph{heavy hole}) e la densità degli stati confrontata con l'approssimazione
+        parabolica.
+\end{enumerate}
+
+\begin{figure}[htbp]
+  \centering
+  \appscreen{figures/step4_masse_dos.png}
+  \caption{Schermata del Passo 4 (\emph{Masse e DOS}, scheda \emph{Bande e masse}) per \ce{GaAs}
+  con i parametri di Vurgaftman: confronto tra formule delle slide e Kane $8\times 8$ con
+  bande remote, cursore interattivo e tabelle delle masse.}
+  \label{fig:step4}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \appscreen{figures/step4_superfici_dos.png}
+  \caption{Scheda \emph{Superfici e DOS} del Passo 4: superficie isoenergetica 3D della banda
+  \emph{heavy hole} di \ce{GaAs} (deformazione anisotropa dovuta al \emph{warping}) e densità
+  degli stati rispetto al modello parabolico.}
+  \label{fig:step4_iso}
+\end{figure}
+
+\subsection{Passo 5: Fononi}
+\label{sec:step5}
+
+Il Passo 5 (\cref{fig:step5}) si sblocca per qualsiasi cristallo valido e utilizza la stessa
+zona di Brillouin del Passo 1. Nel pannello sinistro si sceglie il modello vibrazionale:
+\begin{itemize}
+  \item \textbf{Keating (\emph{valence force field})} \lvlbadge{lvlA}{A}: molle sul legame
+        ($\alpha$) e sull'angolo ($\beta$) con i parametri di Martin~\cite{martin1970} per
+        diamante e zincoblenda; nei cristalli polari include lo splitting LO--TO in $\Gamma$
+        a partire dalle frequenze sperimentali $\nu_{\mathrm{TO}}$ e $\nu_{\mathrm{LO}}$.
+  \item \textbf{Molle centrali scalate su $\Theta_D$} \lvlbadge{lvlB}{B}: per elementi puri,
+        fissa la costante $K_1$ dalla temperatura di Debye sperimentale (Kittel~\cite{kittel}),
+        lasciando all'utente il rapporto $K_2/K_1$.
+  \item \textbf{Molle centrali (didattico)} \lvlbadge{lvlC}{C}: applicabile a qualsiasi
+        cristallo; senza $K_1$ le frequenze sono espresse in unità ridotte $\nu/\nu_0$.
+\end{itemize}
+
+Ogni parametro è accompagnato da un badge che indica se il valore è \emph{verificato},
+\emph{da verificare} o \emph{scelta}; modificandolo manualmente il badge passa a
+\emph{da verificare} e gli eventuali errori di formato compaiono direttamente sotto il campo.
+
+L'area principale offre tre schede:
+\begin{enumerate}
+  \item \textbf{Dispersione fononica}: rami acustici (blu) e ottici (rossi) con PHDOS
+        affiancata, simboli sperimentali in $\Gamma, X, L$ quando disponibili, cambio unità
+        (\si{\tera\hertz}, \si{\milli\electronvolt}, \si{\per\centi\meter}), filtro
+        acustici/ottici e memorizzazione di un set di confronto. Un clic sul grafico popola
+        la tabella inferiore con $\nu$, $\hbar\omega$, modulo e proiezione della velocità di
+        gruppo $\mathbf{v}_g$.
+  \item \textbf{Trasporto}: riporta velocità del suono (LA/TA), regime di temperatura per lo
+        scattering \emph{umklapp}, contributo dei rami ottici, meccanismo elettronico
+        dominante (Fröhlich nei cristalli polari contro potenziale di deformazione) e i fononi
+        compatibili con l'eventuale gap indiretta rilevata al Passo 2.
+  \item \textbf{Debye vs Einstein}: curve del calore specifico $C_V(T)$ (normalizzato a
+        $3R$ oppure in \si{\joule\per\mole\per\kelvin}) con cursore di temperatura, scarto
+        percentuale, modello misto (Debye sugli acustici + Einstein sugli ottici) e $C_V$
+        esatto integrato sulla densità degli stati $g(\nu)$.
+\end{enumerate}
+
+\begin{figure}[htbp]
+  \centering
+  \appscreen{figures/step5_fononi.png}
+  \caption{Schermata del Passo 5 (\emph{Fononi}) per \ce{GaAs} con il modello di Keating
+  (livello A): rami acustici (blu) e ottici (rossi) con frequenze sperimentali di riferimento,
+  densità degli stati fononici (PHDOS) a destra e riquadri di stabilità e velocità del suono.}
+  \label{fig:step5}
+\end{figure}
+
+% ==============================================================================
+% 5. GUIDA PRATICA: COSTRUIRE ED ESEGUIRE UN'ANALISI
+% ==============================================================================
+\section{Guida pratica: costruire ed eseguire un'analisi}
+\label{sec:howto}
+
+\subsection{Costruire un cristallo manualmente}
+\label{sec:manual_crystal}
+
+Quando si seleziona \textbf{Reticolo + base} oppure \textbf{Gruppo spaziale + Wyckoff} al
+Passo 1, il pannello \emph{Costruttore} mette a disposizione il pulsante \textbf{Carica
+l'esempio} per popolare subito un caso completo:
+\begin{itemize}
+  \item \textbf{Reticolo + base} (esempio \ce{NaCl}): si sceglie il reticolo cubico a facce
+        centrate (\texttt{cF}) e si inseriscono \ce{Na} in $(0,0,0)$ e \ce{Cl} in
+        $(1/2, 1/2, 1/2)$. La centratura \texttt{F} genera automaticamente gli 8 atomi della
+        cella convenzionale.
+  \item \textbf{Gruppo spaziale + Wyckoff} (esempio rutilo \ce{TiO2}): si indica il gruppo
+        spaziale n.\ 136 ($P4_2/mnm$) e i soli due siti non equivalenti, \ce{Ti} in $(0,0,0)$
+        e \ce{O} in $(x, x, 0)$; le operazioni di simmetria generano automaticamente 2 atomi di
+        \ce{Ti} e 4 di \ce{O}.
+\end{itemize}
+
+Per modificare un materiale già presente nel database (per esempio sostituendo un atomo o
+variando una costante reticolare), è sufficiente caricarlo prima da \emph{Materiale dal
+database} e poi passare a \emph{Reticolo + base} o \emph{Gruppo spaziale + Wyckoff}:
+l'editor è già precompilato. Le coordinate accettano sia decimali (\texttt{0.25}) sia
+frazioni esatte (\texttt{1/4}, \texttt{1/3}), nonché il segno meno tipografico.
+
+\subsection{Importare un file \texttt{.cif}}
+\label{sec:cif}
+
+Per importare una struttura cristallina esterna:
+\begin{enumerate}
+  \item Scaricare un file \texttt{.cif} (per esempio dal \emph{Crystallography Open Database},
+        \url{https://www.crystallography.net}).
+  \item Nel Passo 1 selezionare \textbf{File CIF} e scegliere il file dal selettore.
+  \item L'applicazione legge cella, gruppo spaziale e siti atomici con \texttt{gemmi},
+        espande la simmetria, verifica il gruppo spaziale con \texttt{spglib} e costruisce
+        cella primitiva e percorso nella zona di Brillouin con \texttt{seekpath}.
+\end{enumerate}
+
+\begin{notebox}
+  \textbf{Vincoli sui file \texttt{.cif}.}
+  \texttt{k·p Explorer} opera su cristalli ordinati: file \texttt{.cif} con disordine
+  chimico (elementi diversi sullo stesso sito o a meno di \SI{0.5}{\angstrom}) o disordine
+  posizionale (occupazioni frazionarie su siti alternativi) vengono rifiutati con un
+  messaggio esplicativo. Deuterio e trizio vengono trattati automaticamente come idrogeno.
+  Se una struttura importata coincide con un materiale del database ma ha un volume per atomo
+  diverso di oltre il \SI{5}{\percent}, i parametri empirici di livello A non vengono applicati.
+\end{notebox}
+
+\subsection{Equazioni di riferimento implementate}
+\label{sec:equations}
+
+Per facilitare il collegamento con le dispense del corso, si riassumono le relazioni
+fondamentali valutate numericamente dai solutori.
+
+Nel Passo 2 (pseudopotenziale locale su onde piane) e nel Passo 3 (sviluppo $\kv\cdot\pvec$
+attorno a $\kv_0$), gli autostati $\ket{n\kv_0} = \sum_{\Gv} c_{n\Gv}\ket{\kv_0+\Gv}$
+determinano gli elementi di matrice dell'operatore quantità di moto e il tensore di massa
+efficace al secondo ordine per una banda non degenere:
+\begin{align}
+  \pvec_{nm} &= \sum_{\Gv} c_{n\Gv}^{*} c_{m\Gv}\,\hbar(\kv_0 + \Gv),
+  \label{eq:pnm} \\
+  \left(\frac{m_0}{m^*}\right)_{ij} &= \delta_{ij}
+    + \frac{2}{m_0}\sum_{m \neq n}
+      \frac{\Re\!\left(p_{nm}^{i}\,p_{mn}^{j}\right)}{E_n(\kv_0) - E_m(\kv_0)}.
+  \label{eq:effmass}
+\end{align}
+
+Nel Passo 4 la dipendenza dalla temperatura della gap diretta segue la legge empirica di
+Varshni, mentre l'energia di Kane $E_P$ collega il parametro di matrice interbanda alla
+massa efficace in $\Gamma$:
+\begin{align}
+  E_G(T) &= E_{G0} - \frac{\alpha T^2}{T + \beta},
+  \label{eq:varshni} \\
+  E_P &= \frac{2}{m_0}\abs{\mel{S}{p_x}{X}}^2.
+  \label{eq:kane_ep}
+\end{align}
+
+Nel Passo 5 le frequenze fononiche $\omega_s(\qv)$ si ottengono diagonalizzando la matrice
+dinamica $D_{\alpha\beta}(\qv)$ e le velocità di gruppo vengono valutate tramite il teorema
+di Hellmann--Feynman:
+\begin{align}
+  D_{\alpha\beta}(\qv) &= \frac{1}{\sqrt{M_\alpha M_\beta}}
+    \sum_{\Rv} \Phi_{\alpha\beta}(\Rv)\,
+    e^{i\qv\cdot(\Rv + \boldsymbol{\tau}_\beta - \boldsymbol{\tau}_\alpha)},
+  \label{eq:dynmat} \\
+  \mathbf{v}_{g,s}(\qv) &= \nabla_{\qv}\omega_s(\qv).
+  \label{eq:vg_phonon}
+\end{align}
+
+\subsection{Sequenza operativa consigliata}
+\label{sec:sequence}
+
+Per svolgere un'analisi completa dall'inizio alla fine:
+\begin{enumerate}
+  \item Avviare \texttt{k·p Explorer} (\texttt{avvia\_windows.bat}, \texttt{avvia\_mac.command}
+        oppure \texttt{kp\_app.py} dentro \texttt{.venv}).
+  \item Nel Passo 1 selezionare un materiale dal database, costruire un cristallo o importare
+        un file \texttt{.cif}; verificare nella scheda gruppo spaziale, elettroni di valenza
+        e modelli applicabili.
+  \item Passare al Passo 2, scegliere il modello con il livello di affidabilità più alto
+        disponibile e premere \textbf{Calcola le bande}; se utile, attivare \textbf{Confronta}
+        per sovrapporre un secondo modello o esportare i dati in \texttt{SVG}/\texttt{CSV}.
+  \item Cliccare sul punto desiderato del grafico delle bande (o aprire direttamente il
+        Passo 3) per eseguire lo sviluppo $\kv\cdot\pvec$, scegliendo fra massa di una banda
+        non degenere o partizione di Löwdin per bande degeneri; regolare la soglia in
+        \si{\milli\electronvolt} per leggere il raggio di validità $|\qv|$.
+  \item Per diamante e zincoblenda, aprire il Passo 4 (eventualmente trasferendo $E_G$ ed
+        $E_P$ dal Passo 3) ed esplorare il cursore delle masse, la dipendenza dalla gap,
+        le superfici isoenergetiche 3D e la DOS.
+  \item Aprire il Passo 5 per analizzare dispersione fononica, PHDOS, commenti sul trasporto
+        e calore specifico $C_V(T)$ (Debye vs Einstein).
+  \item Premere \textbf{Salva\dots} nella barra superiore se si desidera conservare la
+        configurazione in un file \texttt{.json}.
+\end{enumerate}
+
+% ==============================================================================
+% RISOLUZIONE RAPIDA DEI PROBLEMI
+% ==============================================================================
+\clearpage
+\section*{Risoluzione rapida dei problemi}
+\addcontentsline{toc}{section}{Risoluzione rapida dei problemi}
+
+La \cref{tab:troubleshooting} riassume i problemi operativi più frequenti e le relative verifiche.
+
+\begin{table}[!htbp]
+  \centering
+  \begin{tabularx}{\textwidth}{@{}p{4.6cm} X@{}}
+    \toprule
+    \textbf{Sintomo} & \textbf{Verifica e soluzione} \\
+    \midrule
+    \texttt{ModuleNotFoundError: numpy} &
+      Si sta usando il Python di sistema invece dell'ambiente virtuale. Avviare con
+      \texttt{.venv\textbackslash Scripts\textbackslash python.exe kp\_app.py} (Windows)
+      o \texttt{.venv/bin/python kp\_app.py} (macOS). \\
+    \addlinespace[4pt]
+    Tema semplificato o niente tema scuro su macOS &
+      L'ambiente \texttt{.venv} usa il Python di Apple (Tk 8.5). Eliminare \texttt{.venv}
+      e ricrearlo con Python da \texttt{python.org} o Homebrew (Tk 8.6). \\
+    \addlinespace[4pt]
+    Passo 3 bloccato o non eseguibile &
+      Il Passo 3 richiede un calcolo di bande al Passo 2 basato su onde piane
+      (pseudopotenziale A o B completo). Se si usa \emph{empty-core} (livello B), compilare
+      tutti i raggi $r_c$ in \si{\angstrom}. \\
+    \addlinespace[4pt]
+    Passo 4 bloccato ($\text{lucchetto}$) &
+      Il modello di Kane $8\times 8$ è valido solo per strutture diamante e zincoblenda
+      (reticolo \texttt{cF} tetraedrico). \\
+    \addlinespace[4pt]
+    File \texttt{.cif} rifiutato &
+      Verificare che il cristallo sia ordinato (nessun sito con occupazione mista o atomi
+      diversi a meno di \SI{0.5}{\angstrom}). \\
+    \addlinespace[4pt]
+    Valenza indicata come ``---'' su metalli di transizione &
+      Per elementi con orbitali $d$ (\ce{Cu}, \ce{Fe}, \ce{Ti}, \ce{W}\dots) i modelli $s$-$p$
+      non descrivono le bande $d$: l'app non assegna cima della valenza né gap, ma consente
+      comunque il calcolo qualitativo/didattico delle bande (livelli B e C). \\
+    \addlinespace[4pt]
+    Modi fononici a frequenza nulla nel Passo 5 &
+      Con le sole molle centrali (livello C), alcune strutture aperte (es.\ grafite, rutilo,
+      $\beta$-\ce{Sn}) presentano modi di taglio a frequenza nulla: è un limite fisico del
+      modello centrale, segnalato dall'app. \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Tabella di risoluzione rapida dei problemi più frequenti.}
+  \label{tab:troubleshooting}
+\end{table}
+
+\begin{notebox}
+  \textbf{Documentazione per sviluppatori.}
+  Questo manuale si ferma intenzionalmente al confine dell'utilizzo scientifico e didattico
+  dell'applicazione. L'organizzazione interna dei mixin Tkinter (\texttt{kp\_step1.py}--%
+  \texttt{kp\_step5.py}), la gestione del thread worker, lo schema interno dei file JSON in
+  \texttt{data/} e i test di regressione (\texttt{test\_regressions.py}) sono documentati
+  direttamente nel repository.
+\end{notebox}
+
+% ==============================================================================
+% RIFERIMENTI BIBLIOGRAFICI
+% ==============================================================================
+\begin{thebibliography}{99}
+
+\bibitem{repo}
+R.~Previtali et al., \emph{k·p Explorer --- repository sorgente},
+\url{https://github.com/RiccardoPrevitali23/progetto-solid-state}.
+
+\bibitem{cohen1966}
+M.~L. Cohen e T.~K. Bergstresser, ``Band structures and pseudopotential form factors for
+fourteen semiconductors of the diamond and zinc-blende structures'', \emph{Phys.\ Rev.}\
+\textbf{141}, 789 (1966).
+
+\bibitem{vogl1983}
+P.~Vogl, H.~P. Hjalmarson e J.~D. Dow, ``A semi-empirical tight-binding theory of the
+electronic structure of semiconductors'', \emph{J.\ Phys.\ Chem.\ Solids} \textbf{44},
+365 (1983).
+
+\bibitem{vurgaftman2001}
+I.~Vurgaftman, J.~R. Meyer e L.~R. Ram-Mohan, ``Band parameters for III--V compound
+semiconductors and their alloys'', \emph{J.\ Appl.\ Phys.}\ \textbf{89}, 5815 (2001).
+
+\bibitem{harrison1989}
+W.~A. Harrison, ``Tight-binding theory of molecules and solids'', \emph{Pure Appl.\ Chem.}\
+\textbf{61}, 2161 (1989).
+
+\bibitem{foreman1997}
+B.~A. Foreman, ``Elimination of spurious solutions from eight-band $\mathbf{k}\cdot\mathbf{p}$
+theory'', \emph{Phys.\ Rev.\ B} \textbf{56}, R12748 (1997).
+
+\bibitem{martin1970}
+R.~M. Martin, ``Elastic properties of ZnS structure semiconductors'', \emph{Phys.\ Rev.\ B}
+\textbf{1}, 4005 (1970).
+
+\bibitem{kittel}
+C.~Kittel, \emph{Introduction to Solid State Physics}, 7\textsuperscript{a} ed., Wiley.
+
+\bibitem{nist}
+S.~Kotochigova, Z.~H. Levine, E.~L. Shirley, M.~D. Stiles e C.~W. Clark,
+\emph{Atomic Reference Data for Electronic Structure Calculations}, NIST Standard Reference
+Database 141, \url{https://doi.org/10.18434/T4ZP4F}; \emph{Phys.\ Rev.\ A} \textbf{55},
+191 (1997).
+
+\bibitem{aflow}
+M.~J. Mehl et al., ``The AFLOW Library of Crystallographic Prototypes: Part 1'',
+\emph{Comput.\ Mater.\ Sci.}\ \textbf{136}, S1 (2017).
+
+\bibitem{seekpath}
+Y.~Hinuma, G.~Pizzi, Y.~Kumagai, F.~Oba e I.~Tanaka, ``Band structure diagram paths based
+on crystallography'', \emph{Comput.\ Mater.\ Sci.}\ \textbf{128}, 140 (2017).
+
+\end{thebibliography}
+
+\end{document}
