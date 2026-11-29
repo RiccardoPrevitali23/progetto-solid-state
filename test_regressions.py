@@ -343,6 +343,20 @@ def test_bug19_metal_no_kane_group():
     assert [KP.band_kind(j, 8) for j in (3, 4)] == ["valenza", "conduzione"]
 
 
+def test_bug20_single_source_vurgaftman():
+    """kp_core legge i parametri di Kane da data/kane_vurgaftman_2001.json: stessi numeri, nessuna tabella nel codice."""
+    import inspect
+    import json
+    data = json.load(open(os.path.join(os.path.dirname(os.path.abspath(K.__file__)), "data",
+                                       "kane_vurgaftman_2001.json"), encoding="utf-8"))["materials"]
+    assert set(K.MATERIALS) == set(data)
+    for name, m in K.MATERIALS.items():
+        for k, v in m.items():
+            assert v == data[name][k], (name, k)
+    src = inspect.getsource(K)
+    assert "0.565325" not in src and "28.8" not in src and "dict(a=" not in src
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for t in tests:

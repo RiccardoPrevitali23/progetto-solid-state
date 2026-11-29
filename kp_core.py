@@ -17,32 +17,30 @@ Unita': energie in eV, k in nm^-1, masse in unita' di m0.
 Zero delle energie = cima della banda di valenza (heavy/light hole in Gamma).
 """
 
+import json
+import os
+
 import numpy as np
 
 C0 = 0.0380998  # hbar^2 / (2 m0)  in eV nm^2
 
 # --------------------------------------------------------------------------
-# Parametri dei materiali (Vurgaftman et al. 2001, T = 0 K)
+# Parametri dei materiali (Vurgaftman et al. 2001, T = 0 K), letti da data/kane_vurgaftman_2001.json
+# (unica fonte: nessuna tabella duplicata nel codice).
 #   a [nm], Eg0 [eV], Delta [eV], me [m0], gamma1..3, Ep [eV], F,
 #   Varshni alpha [eV/K], beta [K]
 # --------------------------------------------------------------------------
-MATERIALS = {
-    "GaAs": dict(a=0.565325, Eg0=1.519, Delta=0.341, me=0.067,
-                 g1=6.98, g2=2.06, g3=2.93, Ep=28.8, F=-1.94,
-                 alpha=5.405e-4, beta=204.0),
-    "InAs": dict(a=0.60583, Eg0=0.417, Delta=0.39, me=0.026,
-                 g1=20.0, g2=8.5, g3=9.2, Ep=21.5, F=-2.90,
-                 alpha=2.76e-4, beta=93.0),
-    "InSb": dict(a=0.64794, Eg0=0.235, Delta=0.81, me=0.0135,
-                 g1=34.8, g2=15.5, g3=16.5, Ep=23.3, F=-0.23,
-                 alpha=3.2e-4, beta=170.0),
-    "InP":  dict(a=0.58697, Eg0=1.4236, Delta=0.108, me=0.0795,
-                 g1=5.08, g2=1.60, g3=2.10, Ep=20.7, F=-1.31,
-                 alpha=3.63e-4, beta=162.0),
-    "GaSb": dict(a=0.60959, Eg0=0.812, Delta=0.76, me=0.039,
-                 g1=13.4, g2=4.7, g3=6.0, Ep=27.0, F=-1.63,
-                 alpha=4.17e-4, beta=140.0),
-}
+_KEYS = ("a", "Eg0", "Delta", "me", "g1", "g2", "g3", "Ep", "F", "alpha", "beta")
+
+
+def _load_materials():
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "kane_vurgaftman_2001.json")
+    with open(path, encoding="utf-8") as fh:
+        data = json.load(fh)["materials"]
+    return {name: {k: float(m[k]) for k in _KEYS} for name, m in data.items()}
+
+
+MATERIALS = _load_materials()
 
 DIRECTIONS = {
     "[100]": np.array([1.0, 0.0, 0.0]),
