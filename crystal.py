@@ -79,6 +79,15 @@ def valence_electrons(symbol):
 # ---------------------------------------------------------------------------
 # Errori comprensibili
 # ---------------------------------------------------------------------------
+SYM_FAIL = ("Non riesco a determinare la simmetria del cristallo (spglib). Di solito succede con atomi "
+            "sovrapposti o quasi, con un cristallo disordinato (più elementi sullo stesso sito) o con una cella "
+            "degenere: controlla cella e coordinate.")
+PATH_FAIL = ("Non riesco a costruire la cella primitiva standard e il percorso nella zona di Brillouin "
+             "(seekpath). Di solito succede con atomi sovrapposti o quasi, con un cristallo disordinato (più "
+             "elementi sullo stesso sito) o con coordinate scritte con poche cifre che rompono la simmetria: "
+             "controlla le posizioni, oppure scrivi le frazioni esatte (1/3 invece di 0.333).")
+
+
 class CrystalError(ValueError):
     """Errore sul cristallo, con un messaggio pensato per l'utente."""
 
@@ -230,11 +239,14 @@ class Crystal:
         dmin = self.min_distance()
         if dmin < 0.5:
             raise CrystalError(f"Atomi sovrapposti (distanza minima {dmin:.2f} A): controlla le coordinate.")
-        ds = spglib.get_symmetry_dataset(self.spg_cell, symprec=symprec)
+        try:
+            ds = spglib.get_symmetry_dataset(self.spg_cell, symprec=symprec)
+            prim = spglib.find_primitive(self.spg_cell, symprec=symprec)
+        except Exception:
+            ds = None
         if ds is None:
-            raise CrystalError("spglib non riesce a determinare la simmetria: controlla cella e coordinate.")
+            raise CrystalError(SYM_FAIL)
         has_inv = any(np.array_equal(R, -np.eye(3, dtype=int)) for R in ds.rotations)
-        prim = spglib.find_primitive(self.spg_cell, symprec=symprec)
         n_prim = len(prim[2]) if prim is not None else len(self.species)
         warnings = []
         if self.intended_sg and self.intended_sg != ds.number:
@@ -254,8 +266,8 @@ class Crystal:
         Attenzione: seekpath puo' ruotare/ridefinire la cella; la trasformazione viene riportata."""
         try:
             r = seekpath.get_path(self.spg_cell, with_time_reversal=with_time_reversal, symprec=SYMPREC)
-        except Exception as e:  # seekpath segnala celle non standardizzabili
-            raise CrystalError(f"Impossibile costruire il percorso in zona di Brillouin: {e}")
+        except Exception:  # seekpath segnala celle non standardizzabili: mai il testo grezzo della libreria
+            raise CrystalError(PATH_FAIL) from None
         prim = Crystal(np.array(r["primitive_lattice"]), [SYMBOL_OF[z] for z in r["primitive_types"]],
                        np.array(r["primitive_positions"]), name=self.name + " (primitiva std.)",
                        origin="seekpath")
@@ -413,13 +425,16 @@ def from_cif(path):
     partial = [s.label for s in sites if s.occ < 0.999]
     sp, frac = _dedupe(species, frac)
     c = Crystal(lat, sp, frac, name=st.name or os.path.basename(path), origin=f"CIF {os.path.basename(path)}")
+    warnings = []
     if isotopes:
-        c.meta["warning"] = f"{'/'.join(isotopes)} trattato come idrogeno (stessi elettroni; la massa cambia)."
+        warnings.append(f"{'/'.join(isotopes)} trattato come idrogeno (stessi elettroni; la massa cambia).")
     sg = getattr(st, "spacegroup", None)
     if sg is not None:
         c.intended_sg = sg.number
     if partial:
-        c.meta["warning"] = ("Siti con occupazione parziale trattati come pieni: " + ", ".join(partial[:6]))
+        warnings.append("Siti con occupazione parziale trattati come pieni: " + ", ".join(partial[:6]) + ".")
+    if warnings:
+        c.meta["warning"] = " ".join(warnings)
     return c
 
 
@@ -428,21 +443,21 @@ def _check_disorder(st, sites, species, frac, occ, lat):
     rifiuta con il motivo, invece di scartare atomi in silenzio (stechiometria e simmetria sbagliate).
     - disordine chimico: elementi diversi sullo stesso sito (es. Sr/La in Sr0.6La0.4TiO3);
     - disordine di posizione: lo stesso atomo distribuito su posizioni alternative a meno di 1 A.
-    Un sito isolato con occupazione < 1 (vacanze) resta, con un avviso."""
-    part = np.where(occ < 0.999)[0]
-    if not len(part):
-        return
+    Un sito isolato con occupazione < 1 (vacanze) resta, con un avviso.
+    Il disordine chimico si riconosce dalle posizioni (elementi diversi a meno di 0.5 A), anche se il CIF
+    non ha la colonna _atom_site_occupancy."""
     shifts = np.array([[i, j, k] for i in (-1, 0, 1) for j in (-1, 0, 1) for k in (-1, 0, 1)])
     chem, pos = set(), set()
-    for a in part:
-        for b in range(len(sites)):
-            if b == a:
-                continue
-            d = frac[b] - frac[a]
-            r = np.min(np.linalg.norm((d - np.round(d) + shifts) @ lat, axis=1))
-            if r < 1e-3 and species[a] != species[b]:
-                chem.add(tuple(sorted((sites[a].label, sites[b].label))))
-            elif 1e-3 <= r < 1.0:
+    species = np.asarray(species)
+    for a in range(len(sites)):
+        d = frac - frac[a]
+        d = d - np.round(d)
+        r = np.min(np.linalg.norm((d[:, None, :] + shifts[None]) @ lat, axis=2), axis=1)
+        r[a] = np.inf
+        for b in np.where((r < 0.5) & (species != species[a]))[0]:
+            chem.add(tuple(sorted((sites[a].label, sites[b].label))))
+        if occ[a] < 0.999:
+            for b in np.where((r < 1.0) & (species == species[a]))[0]:
                 pos.add(tuple(sorted((sites[a].label, sites[b].label))))
     if chem:
         ex = ", ".join("/".join(p) for p in sorted(chem)[:4])
@@ -465,7 +480,10 @@ def brillouin_zone(recip):
     reticolo reciproco), per intersezione dei piani bisettori. Senza scipy."""
     # Base ridotta (Niggli) del reticolo reciproco: con celle molto allungate o oblique i vettori
     # che definiscono le facce non sono combinazioni piccole della base originale.
-    red = spglib.niggli_reduce(np.asarray(recip, float), eps=1e-8)
+    try:
+        red = spglib.niggli_reduce(np.asarray(recip, float), eps=1e-8)
+    except Exception:
+        red = None
     if red is None:
         red = np.asarray(recip, float)
     G = np.array([i * red[0] + j * red[1] + k * red[2]

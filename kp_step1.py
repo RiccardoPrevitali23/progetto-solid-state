@@ -358,7 +358,10 @@ class Step1Mixin:
         edges(L, "-", PAL["muted"], 1.0)
         if self.show_prim.get():
             import spglib
-            prim = spglib.standardize_cell(cr.spg_cell, to_primitive=True, no_idealize=True, symprec=1e-3)
+            try:
+                prim = spglib.standardize_cell(cr.spg_cell, to_primitive=True, no_idealize=True, symprec=1e-3)
+            except Exception:
+                prim = None
             if prim is not None:                       # stesso orientamento della cella disegnata
                 edges(np.array(prim[0]), "--", PAL["path"], 1.0)
         els = sorted(set(cr.species), key=lambda s: C.Z_OF[s])

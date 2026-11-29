@@ -267,6 +267,46 @@ def test_bug17_remote_with_epm_source():
     assert K.hybrid_remote_note(True, g["Ep"], g["Ep"]) is None
 
 
+ATOMS = """loop_
+_atom_site_label
+_atom_site_type_symbol
+_atom_site_fract_x
+_atom_site_fract_y
+_atom_site_fract_z
+"""
+
+
+def test_bug18_cif_disorder_without_occupancy():
+    """Cl1 e Br1 sullo stesso sito senza colonna di occupazione: disordine chimico riconosciuto dalle
+    posizioni, con lo stesso messaggio del caso con occupazioni parziali (non l'errore grezzo di seekpath)."""
+    cif = "data_x\n" + CELL.format(a=5.6) + "_symmetry_space_group_name_H-M 'P 1'\n" + ATOMS + \
+        "Na1 Na 0 0 0\nCl1 Cl 0.5 0.5 0.5\nBr1 Br 0.5 0.5 0.5\n"
+    try:
+        C.from_cif(write_cif(cif))
+        raise AssertionError("CIF disordinato accettato")
+    except C.CrystalError as e:
+        assert "disordine chimico" in str(e) and "Br1/Cl1" in str(e), e
+    # qualsiasi errore di seekpath diventa un CrystalError con una spiegazione, mai il testo della libreria
+    import seekpath
+    orig = seekpath.get_path
+    seekpath.get_path = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("Problem creating primitive cell"))
+    try:
+        mat("GaAs").standard()
+        raise AssertionError("errore di seekpath non intercettato")
+    except C.CrystalError as e:
+        assert "Problem" not in str(e) and "seekpath" in str(e)
+    finally:
+        seekpath.get_path = orig
+
+
+def test_bug18_cif_warnings_not_overwritten():
+    """D (trattato come H) e occupazioni parziali: i due avvisi si sommano."""
+    cif = "data_x\n" + CELL.format(a=5.0) + "_symmetry_space_group_name_H-M 'P 1'\n" + ATOMS + \
+        "_atom_site_occupancy\nD1 D 0 0 0 1.0\nLi1 Li 0.5 0.5 0.5 0.9\n"
+    w = C.from_cif(write_cif(cif)).meta["warning"]
+    assert "idrogeno" in w and "occupazione parziale" in w, w
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for t in tests:
